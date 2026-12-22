@@ -24,25 +24,27 @@ check() {
 }
 
 if [ "${1:-}" != quick ]; then
-  # every part (fails on any fit assert, including the printer bed)
-  while IFS='|' read -r out defs; do
+  # every part (fails on any fit assert, including the printer bed), lying flat as it prints:
+  # its height is its thinnest side, or at most the third field (parts that print on edge on purpose)
+  while IFS='|' read -r out defs maxz; do
     eval "scad --hardwarnings $defs -o \"$OUT/$out.stl\" rack-frame.scad" >"$OUT/r.log" 2>&1 || { cat "$OUT/r.log"; fail "$out"; }
-    echo "ok: $out.stl"
+    h=$(python3 print-height.py "$OUT/$out.stl" "$maxz") || fail "$out: $h"
+    echo "ok: $out.stl ($h)"
   done <<'EOF'
 post-lower|-D 'part="post"' -D 'piece=0'
 post-upper|-D 'part="post"' -D 'piece=1'
 cross-beam-top|-D 'part="cross-beam"'
 cross-beam-base|-D 'part="cross-beam"' -D 'base=true'
-side-beam-top|-D 'part="side-beam"'
-side-beam-base|-D 'part="side-beam"' -D 'grip=false'
+side-beam-top|-D 'part="side-beam"'|24
+side-beam-base|-D 'part="side-beam"' -D 'grip=false'|24
 top-plate-grill-logo|-D 'part="top-plate"'
 top-plate-logo|-D 'part="top-plate"' -D 'top_style="logo"'
 base-plate|-D 'part="base-plate"'
 side-panel-magnet|-D 'part="side-panel"'
 hp-front|-D 'part="hp-front"'
-rail-hp-mini|-D 'part="rail"'
-rail-kit|-D 'part="rail"' -D 'device=""'
-rail-keystone|-D 'part="rail"' -D 'device="keystone"'
+rail-hp-mini|-D 'part="rail"'|37
+rail-kit|-D 'part="rail"' -D 'device=""'|37
+rail-keystone|-D 'part="rail"' -D 'device="keystone"'|37
 cap|-D 'part="cap"'
 rail-tie|-D 'part="rail"' -D 'tie=true'
 cable-tray|-D 'part="cable-tray"'
@@ -53,6 +55,9 @@ foot|-D 'part="foot"' -D feet_h=10 -D feet_inset=6
 shelf-nuc|-D 'part="device-shelf"' -D 'device="nuc"'
 shelf-switch|-D 'part="device-shelf"' -D 'device="sg108e"'
 blank-1u|-D 'part="blank"'
+blank-logo|-D 'part="blank"' -D logo=true
+switch-tray|-D 'part="switch-tray"'|45
+filter-retainer|-D 'part="filter-retainer"'
 nuc-front-2|-D 'part="device-front"' -D 'device="nuc"' -D 'piece=1'
 rear-cover|-D 'part="rear-cover"' -D 'slot=false'
 cassette-front|-D 'part="cassette"'
@@ -65,7 +70,7 @@ light-bar|-D 'part="light-bar"'
 keystone-panel|-D 'part="keystone-panel"'
 brick-caddy|-D 'part="brick-caddy"'
 cable-clip|-D 'part="cable-clip"'
-strip-carrier|-D 'part="strip-carrier"'
+strip-carrier|-D 'part="strip-carrier"'|17
 switch-front|-D 'part="device-front"' -D 'device="sg108e"'
 post-upper-10inch|-D 'part="post"' -D 'piece=1' -D 'standard="10inch"' -D 'printer="custom"' -D 'custom_bed=[256,256,256]'
 cassette-front-10inch|-D 'part="cassette"' -D 'standard="10inch"' -D 'printer="custom"' -D 'custom_bed=[256,256,256]'
@@ -82,7 +87,7 @@ fan-panel-80|-D 'part="fan-panel"' -D piece=1
 fan-panel-92|-D 'part="fan-panel"' -D size=92
 shelf-front-2u|-D 'part="shelf-front"' -D units=2 -D piece=1
 shelf-tray-lip|-D 'part="cable-tray"' -D tray_lip=true
-drawer-2u|-D 'part="drawer"' -D units=2
+drawer-2u|-D 'part="drawer"' -D units=2|153
 shelf-pi-x2|-D 'part="device-shelf"' -D 'device="pi-x2"' -D 'cradle=true'
 EOF
   scad -D 'part="post"' -o "$OUT/bom.stl" rack-frame.scad 2>&1 | grep BOM || true

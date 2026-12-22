@@ -67,8 +67,8 @@ else if (part == "rail" && device == "keystone")   // shelf rails with tray pins
 else if (part == "rail") let(d = device == "" ? undef : device(device))   // printed lying on the web's flat outer face
   m(right) translate([0, 0, -web_x]) rotate([0, -90, 0]) translate([0, -rail_y0, -z0]) rail(0, is_undef(d) ? pc_lift : dev_rest(d), is_undef(d) || !dev_wide(d) ? undef : plate_t + gap + d[1] + 0.5, !is_undef(d) && !dev_wide(d), is_undef(d) || !dev_wide(d) ? undef : d[0]);
 else if (part == "device-shelf") translate([0, -rail_y0, 0]) device_shelf(device, 0, bay, cradle);
-else if (part == "hp-front") hp_front();
-else if (part == "blank") blank(1, logo);
+else if (part == "hp-front") rotate([90, 0, 0]) hp_front();   // face down, like device-front
+else if (part == "blank") { if (logo) translate([0, 0, plate_t]) rotate([-90, 0, 0]) blank(1, true); else rotate([90, 0, 0]) blank(1); }   // face down; with the logo face up
 else if (part == "switch-tray") switch_tray();
 else if (part == "rear-cover") rotate([90, 0, 0]) rear_cover1(slot, solid);            // face down
 else if (part == "cassette") cassette(piece, back);
