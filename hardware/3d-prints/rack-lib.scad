@@ -1399,7 +1399,10 @@ module rear_cover1(slot = true, solid = false) {
       translate([0, 0, 0.99]) cylinder(d1 = bolt_hole + 1.2, d2 = bolt_hole, h = 0.6);
     }
     if (slot) for (i = [0 : 2]) translate([W / 2 - 66 + i * 46, 4, z0 + 7]) rotate([90, 0, 0]) linear_extrude(6) rrect([40, 14], 6.99); // cable slots
-    if (detail && !slot && !solid) translate([px + 30, 0, z0 + 8]) rotate([90, 0, 0]) mirror([0, 0, 1]) hex_field([plate_w - 60, h - 16], plate_t, 8, $vents = "full");   // full vents: the servers exhaust here
+    // full vents: the servers exhaust here. 18 mm side margins keep 4 mm of solid plate round each
+    // screw head (more if the holes sit further in)
+    if (detail && !slot && !solid) let(m = max(18, hole_x - px + head_d / 2 + 4))
+      translate([px + m, 0, z0 + 5]) rotate([90, 0, 0]) mirror([0, 0, 1]) hex_field([plate_w - 2 * m, h - 10], plate_t, 8, $vents = "full");
   }
 }
 
