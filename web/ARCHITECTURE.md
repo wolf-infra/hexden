@@ -1,89 +1,122 @@
 # Architecture Guide
 
-This document describes the code organization rules, from the template this app is built on.
-This app is a static page: one feature (`configurator`), no backend, no router, no auth.
-We use a **Feature-First** approach — code is grouped by business domain, not by technical type.
+The configurator follows the structure of the owner's Angular projects
+([wolf-361/portfolio](https://github.com/wolf-361/portfolio), built from the same
+[template](https://github.com/wolf-361/angular-21-standalone-template)): **feature first**, code
+grouped by business domain, not by technical type. The rules below are the portfolio's, as its
+`ARCHITECTURE.md`, `CLAUDE.md`, `eslint.config.js` and ADRs state them; the last section says how a
+static page with no backend applies them.
 
 ---
 
-## Folder Overview
+## The rules
 
-All source code lives in `src/app/`, divided into three pillars:
+1. **Three pillars** in `src/app/` ([ADR-0001](./docs/adr/0001-feature-first-architecture.md)):
+   `core/` (singletons loaded once: layout, theme, interceptors), `shared/` (reusable, no feature
+   affinity), `features/` (one folder per domain).
+2. **One layout per feature**: `models/` (types and pure logic), `services/` (data and signal state),
+   `guards/` (optional), `components/` (dumb), `pages/` (smart, connected to a route or the root).
+3. **Imports** go one way, enforced by `eslint-plugin-boundaries`: features may use `core` and
+   `shared`; `shared` uses nothing else; `core` only `shared`; features don't import each other
+   (cross-feature types go to `shared/models/`).
+4. **Pages are smart, components are dumb.** Pages inject services and pass data down; components
+   take `input()`s and emit `output()`s, and never inject a service. `shared/` components are dumb
+   too, selector `ui-*`; feature and core components are `app-*`.
+5. **Signals are the state primitive** ([ADR-0003](./docs/adr/0003-signals-as-state-primitive.md)):
+   `signal()` in a service for state, `computed()` for derived state, no RxJS subscriptions in
+   components. Services keep their writable signals private and expose `asReadonly()` views and
+   methods.
+6. **Contracts are injection tokens.** Where a feature needs something it shouldn't build itself, a
+   model file declares an interface and an `InjectionToken`, and `app.config.ts` provides the
+   implementation (the portfolio's `PROJECT_TITLE_PROVIDER`).
+7. **Standalone only** ([ADR-0002](./docs/adr/0002-standalone-components-only.md)); `app.config.ts`
+   is the one place for providers.
+8. **File names have no type suffix** ([ADR-0010](./docs/adr/0010-file-naming-conventions.md)):
+   `rack-store.ts` holds `RackStore`, `viewer.ts` holds `ViewerService`. Members are ordered private,
+   protected, public fields, constructor, then methods (`@typescript-eslint/member-ordering`).
+9. **Tests**: Vitest unit tests next to the code (`*.spec.ts`,
+   [ADR-0007](./docs/adr/0007-vitest-over-karma.md)), Playwright for the browser
+   ([ADR-0008](./docs/adr/0008-playwright-for-e2e.md)).
+
+## Layers in `features/configurator/`
+
+| Layer         | Holds                                                                                                                 | May import                        |
+| :------------ | :-------------------------------------------------------------------------------------------------------------------- | :-------------------------------- |
+| `models/`     | the rack domain, pure: catalogue, SCHEMA, rows, share-link codec, validation, parts list, edits; adapter interfaces   | `models`, `shared`                |
+| `services/`   | state and use cases (`RackStore`, `RenderService`, `PartsExportService`); adapters (OpenSCAD worker, three.js, files) | `models`, `services`, `shared`    |
+| `components/` | dumb panels: stack, picker, inspector, options, parts, issue-list                                                     | `models`, `components`, `shared`  |
+| `pages/`      | `configurator-page`: provides the services, binds them to the panels, keys, drag state                                | everything in the feature, `core` |
+
+`eslint.config.js` enforces the table (`boundaries/dependencies`, with the TypeScript resolver so
+imports actually resolve), and `no-restricted-imports` keeps three.js, JSZip and Angular (other
+than `@angular/core` for tokens) out of `models/`.
 
 ```text
 src/app/
-├── core/             # Singletons — loaded once at startup
-├── shared/           # Reusable building blocks — used across features
-└── features/         # Business domains — the meat of the application
+├── app.config.ts                 # providers: the adapters behind their tokens
+├── shared/components/seg/        # ui-seg, the segmented control
+└── features/configurator/
+    ├── models/
+    │   ├── catalogue.ts          # devices, sizes, picker categories
+    │   ├── rack.ts               # RackState, rows, derived values, normalize
+    │   ├── schema.ts             # SCHEMA (options), presets
+    │   ├── share-link.ts         # ?c= codec, untrusted-input loader, initial state
+    │   ├── validation.ts         # issues and their fixes
+    │   ├── parts.ts              # parts list, filaments, zip paths
+    │   ├── labels.ts             # what the panels show
+    │   ├── edits.ts              # what a user can do to a rack, drag rules
+    │   ├── scad.ts               # OpenSCAD params, worker messages, ScadRenderer + SCAD_RENDERER
+    │   ├── rack-viewer.ts        # RackViewer + RACK_VIEWER
+    │   ├── file-saver.ts         # FileSaver + FILE_SAVER
+    │   └── share-location.ts     # ShareLocation + SHARE_LOCATION
+    ├── services/
+    │   ├── rack-store.ts         # state, selection, undo/redo, toast, share link
+    │   ├── render.ts             # preview pipeline: status, BOM, model errors, blocked
+    │   ├── parts-export.ts       # one STL, or every STL in a zip
+    │   ├── openscad.ts           # ScadRenderer: job queue on openscad.worker.ts
+    │   ├── viewer.ts             # RackViewer: the three.js stage
+    │   ├── download.ts           # FileSaver: <a download>, JSZip
+    │   ├── address-bar.ts        # ShareLocation: location + history.replaceState
+    │   └── testing.ts            # fakes of the four adapters, for the specs
+    ├── components/               # stack, picker, inspector, options, parts, issue-list
+    └── pages/configurator-page/
 ```
 
----
-
-## 1. Core (`src/app/core/`)
-
-Contains elements that are **unique and global** — instantiated once, never re-imported by features.
-
-```text
-core/                 # empty for now: no auth, guards, interceptors or global layout
-```
-
-**Golden rule:** `core/` is only imported by `app.component.ts` or `app.config.ts`. Features and shared never import core.
-
----
-
-## 2. Shared (`src/app/shared/`)
-
-Contains elements **reused by more than one feature**.
-
-```text
-shared/
-└── components/seg/   # ui-seg: the segmented control
-```
-
-**Golden rule:** Components here are dumb — they receive data via `@Input()` and emit actions via `@Output()`. They never call services or inject `HttpClient`.
-
----
-
-## 3. Features (`src/app/features/`)
-
-Each folder is a self-contained business domain.
-
-```text
-features/
-└── configurator/
-    ├── models/       # rack.ts (pure model), scad.ts (worker messages)
-    ├── services/     # RackStore (state), OpenscadService + worker, ViewerService (three.js)
-    ├── components/   # stack, inspector, options, picker, parts, issue-list
-    └── pages/        # configurator-page: layout, toolbar, keys
-```
-
-**Deviation:** the configurator's panels inject `RackStore`, which the page provides
-(`providers: [RackStore, ViewerService]`), instead of taking everything through inputs and
-outputs: the inspector alone would need a dozen outputs. Shared components (`ui-seg`) stay dumb.
-
-### Pages vs Components
-
-|                    | Pages (Smart) | Components (Dumb) |
-| :----------------- | :------------ | :---------------- |
-| Calls services     | Yes           | No                |
-| Reads route params | Yes           | No                |
-| Receives data      | From services | Via `@Input()`    |
-| Emits events       | Navigates     | Via `@Output()`   |
-
----
-
-## Data Flow
+## Data flow
 
 ```
-RackStore.state (signal) ──computed──▶ issues, parts, panels
-        ▲                                   │
-        │ update(fn): clone → normalize → save ?c= link → undo snapshot → render (400 ms)
-        │                                   ▼
-   components                    OpenscadService → openscad.worker.ts (OpenSCAD wasm)
-                                            │ STL per group
-                                            ▼
-                                     ViewerService (three.js)
+             inputs                                      outputs (edits, selection, drops)
+ panels  ◀───────────── configurator-page ◀──────────────────────────────────────── panels
+                              │ calls
+                              ▼
+ RackStore.update(fn): clone → fn (models/edits) → normalize → ShareLocation.replace(?c=)
+                       → undo snapshot → revision++
+                              │ effect, 400 ms
+                              ▼
+ RenderService: scadParams per shown group → ScadRenderer (worker) → RackViewer.setMesh
+ PartsExportService: ScadRenderer per part → FileSaver.save / saveZip
 ```
+
+## How a static, backend-less app applies the rules
+
+- **No HTTP layer.** The portfolio's data services read with `httpResource()` through an
+  `ApiService`. There is no API here: the "remote" is the OpenSCAD worker, the address bar and the
+  user's downloads folder. Each is an adapter in `services/` behind an interface and an
+  `InjectionToken` in `models/` (rule 6), provided in `app.config.ts`; the three.js viewer is bound
+  in the page (`useExisting: ViewerService`) because it lives and dies with the canvas. Specs swap
+  all four for the fakes in `services/testing.ts`.
+- **Page-scoped services.** The portfolio's services are `providedIn: 'root'`. `RackStore`,
+  `RenderService`, `PartsExportService` and `ViewerService` are provided by the page instead, so
+  the state and the WebGL context go with it; the stateless adapters stay in root.
+- **Use cases are services.** The portfolio has no use-case or facade classes, and neither does this
+  app: the logic that needs no Angular is a pure function in `models/` (`edits.ts`,
+  `validation.ts`, `parts.ts`), and the services orchestrate it with signals.
+- **Wide panels, still dumb.** The inspector would need a dozen outputs, one per field. It emits one
+  `edit` output carrying a function from `models/edits.ts` (`(s) => setMiddle(s, i, 'caddy')`), which
+  the page hands to `RackStore.update`. The panel decides nothing about state; the domain function
+  is unit tested.
+- **No router, no `core/` yet.** One page, mounted by `app.ts`; `?c=` is the only URL state.
+  `core/` is empty: there is no global layout, auth or theme service (the theme follows the system).
 
 ## Theming
 
@@ -92,50 +125,15 @@ emits them as CSS custom properties, dark when the system asks for it (`prefers-
 `data-theme` on `<html>`). Material's theme follows the same scheme. The site's classes are in
 `src/styles/_site.scss`, global, until the new identity replaces them.
 
----
-
-## Conventions
-
-### File naming
-
-Follow Angular 21's style guide — no type suffixes in filenames. The class name and the folder provide enough context.
-
-| Artifact          | File                   | Class                      |
-| :---------------- | :--------------------- | :------------------------- |
-| Component         | `user-profile.ts`      | `UserProfileComponent`     |
-| Service           | `auth.ts`              | `AuthService`              |
-| Directive         | `text-color.ts`        | `TextColorDirective`       |
-| Guard             | `auth.ts`              | `authGuard`                |
-| Interceptor       | `auth.ts`              | `authInterceptor`          |
-| Model / interface | `auth.ts`              | `AuthUser`, `AuthResponse` |
-| Test              | `user-profile.spec.ts` | —                          |
-
-See [ADR-0010](./docs/adr/0010-file-naming-conventions.md) for the full reasoning.
-
-### Class member ordering
-
-Order class members as follows (enforced by `@typescript-eslint/member-ordering`):
-
-1. **Private fields** — `private readonly api = inject(ApiService)`
-2. **Protected fields**
-3. **Public fields** — `@Input()`, `@Output()`, `viewChild()`, `readonly count = signal(0)`
-4. **Constructor** (only when DI via constructor is needed)
-5. **Public methods** (includes lifecycle hooks — `ngOnInit`, `ngOnDestroy`)
-6. **Protected methods**
-7. **Private methods**
-
----
-
 ## FAQ
 
-| Question                            | Answer                                       | Example          |
-| :---------------------------------- | :------------------------------------------- | :--------------- |
-| New full page                       | `features/{name}/pages/`                     | Profile page     |
-| Small UI piece for one feature      | `features/{name}/components/`                | Avatar card      |
-| UI piece used everywhere            | `shared/components/`                         | Loading spinner  |
-| Data type used by multiple features | `shared/models/`                             | `User` interface |
-| Data type scoped to one feature     | `features/{name}/models/`                    | `AnnonceDetails` |
-| Global navigation                   | `core/layout/`                               | Header           |
-| HTTP call + state                   | `features/{name}/services/` via `ApiService` | `getProfile()`   |
-| Guard for a specific feature route  | `features/{name}/guards/`                    | `PostOwnerGuard` |
-| Global auth guard                   | `core/guards/`                               | `AuthGuard`      |
+| Question                                      | Answer                                                        |
+| :-------------------------------------------- | :------------------------------------------------------------ |
+| A new option                                  | `models/schema.ts` (and the .scad model: `check:params`)      |
+| A new device                                  | `models/catalogue.ts`, then `labels.ts` if it needs an icon   |
+| A new rule on what prints                     | `models/validation.ts`, with a fix if there is an obvious one |
+| Something the user does to a U                | a function in `models/edits.ts`, emitted by a panel           |
+| State several panels read                     | a signal in a page-provided service, passed down as an input  |
+| A browser API or library (storage, clipboard) | an interface + token in `models/`, an adapter in `services/`  |
+| A small UI piece for this feature             | `components/`, inputs and outputs only                        |
+| A UI piece another feature could use          | `shared/components/`, `ui-*`                                  |
