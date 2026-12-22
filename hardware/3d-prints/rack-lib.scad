@@ -241,7 +241,6 @@ assert(rack_u >= 2, "the smallest rack is 2U (a 1U side piece has no room for it
 assert(standard != "10inch" || min(bed[0], bed[1]) >= 256, "the 10-inch standard needs a 256 mm bed: use standard = narrow");
 assert(clamp + nut_t - 0.6 <= bolt_len, "screw too short for a full nut");
 assert(pc_w + 2 < inner_w, "PC too wide for the opening");
-assert(plate_t + gap + pc_d + 8 <= rack_d - post_d / 2, "PC too deep for the rack");
 assert(fits_bed([seg_max * u + tongue + beam_h, post_d + lip_t], post_w), "post piece doesn't fit lying down: lower seg_max");
 assert(fits_bed([W, cb + lip_t], beam_h), str("cross beam (", W, " mm) doesn't fit the printer"));
 assert(fits_bed([rack_d - 2 * post_d, post_w], beam_h), str("side beam (", rack_d, " mm deep rack) doesn't fit the printer"));
@@ -758,7 +757,6 @@ module window_front(name) {
   wx = W / 2 - (win[0] + np) / 2 + (window_align == "right" ? np : 0);
   wz = dev_floor(d) + 1;
   nx = window_align == "right" ? wx - np + 4 : wx + win[0] + 6;  // nameplate pocket x
-  assert(plate_t + gap + d[1] + 8 <= rack_d - post_d / 2, str(name, " is too deep for the rack"));
   difference() {
     union() {
       translate([px, plate_t, z0]) rotate([90, 0, 0]) linear_extrude(plate_t) rrect([plate_w, h], plate_r);
@@ -790,6 +788,7 @@ flange_x = 44;         // how far the rail flanges reach into the opening (x)
 // stop behind wide devices (or undef). Left rail; the right one is mirrored.
 rail_y0 = front_y + post_d + gap;   // bay face of the front post (+ gap)
 rail_y1 = rear_y - gap;             // bay face of the rear post (- gap)
+dev_max_d = rail_y1 - front_y - 4;  // deepest device: its back + the stop or fin behind it stay in front of the rear posts and covers
 web_x = hole_x - head_d / 2 - 0.5 - 2.4;  // web outer face: the web clears the screw heads (the rail prints on it)
 rail_t = 2.4;                       // rail wall
 rail_h = 18;                        // rail web height
@@ -845,8 +844,9 @@ module device_shelf(name, i = 0, bay, cradle = false) {
     tray_floor(concat([for (x = gx) [x, rail_y0, x + 3, dy + 4]], [[gx[0], dy + 1, gx[1] + 3, dy + 4]], [for (x = dev_gaps(d)) [x - 1.5, rail_y0, x + 1.5, rail_y0 + 30]],
       bay ? [for (y = [by - 2.4, by + brick[1] + 1]) [W / 2 - (brick[0] + 1) / 2, y, W / 2 + (brick[0] + 1) / 2, y + 2.4]] : [],
       cradle ? [[cx, by, cx + esp_board[0] + 4, by + esp_board[1] + 4]] : []));
+    assert(!cradle || by + esp_board[1] + 4 <= rail_y1, str("no room for the controller cradle behind the ", name, ": put it in a brick caddy"));
     if (cradle) translate([cx, by, 0]) esp_cradle();
-    for (x = gx) fin_y([x, rail_y0, 0], dy + 4 - rail_y0, 8, 3);    // guides, 0.5 mm clearance
+    for (x = gx) fin_y([x, rail_y0, 0], min(dy + 4, rail_y1) - rail_y0, 8, 3);    // guides, 0.5 mm clearance, never past the rails
     for (x = dev_gaps(d)) fin_y([x - 1.5, rail_y0, 0], 30, 8, 3);   // dividers between units: the front 30 mm (cords run behind)
     fin_x([gx[0], dy + 1, 0], gx[1] - gx[0] + 3, 8, 3);             // stop behind the device
     // brick bay behind the device (25 mm for its cables first): a crosswise pocket, open at the
@@ -1128,6 +1128,7 @@ module cable_clip() {
 // too-wide device says so before the strip carrier beside it complains.
 module dev_check(name) let(d = device(name)) {
   assert(d[0] + 2 < inner_w, str(name, " (", d[0], " mm) is too wide for the ", inner_w, " mm opening"));
+  assert(d[1] <= dev_max_d, str(name, " (", d[1], " mm deep) is too deep: this rack fits ", floor(dev_max_d), " mm in front of the rear posts: raise rack_d"));
   assert(!led_strip || W / 2 - d[0] / 2 >= post_w + sc_w + 0.5, str(name, " leaves no room for the status strip carrier beside it: widen the opening"));
   assert(!led_strip || !dev_bezel(d) || bz_win_p(d)[0] - (lb_x + lb_w / 2) >= 1.2, str(name, ": light bar too close to the window"));
 }

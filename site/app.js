@@ -234,14 +234,18 @@ function validate() {
   const add = (level, i, zone, msg, fix) => out.push({ level, i, zone, msg, fix });
   if (state.nut_shape === "hex" && state.front_screws === "outer") add("error", null, null, "4 screws per faceplate need square nuts: hex pockets leave too thin a cassette web.", () => { state.front_screws = "middle"; });
   if (usedU() > state.rack_u) add("error", null, null, `The layout needs ${usedU()} U but the rack has ${state.rack_u} U: remove a device or raise the height.`);
-  const room = state.rack_d - 37;   // faceplate to the rail stops at the back, about
+  const room = Math.floor(state.rack_d - 34.2);   // dev_max_d in rack-lib.scad: faceplate to the rear posts, less the stop behind the device
   state.rows.forEach((r, i) => {
     const [f, m, b] = r, k = f[0], name = SHORT[k];
     if (isDevice(k)) {
       const d = dims(k);
-      if (d[1] > room) add("error", i, 0, `${name} is ${d[1]} mm deep: this rack fits about ${room} mm. Raise the depth.`);
       if (d[0] + 2 >= innerW()) add("error", i, 0, `${name} (${d[0]} mm) is too wide for the ${innerW()} mm opening.`);
-      else if (state.led_strip && d[0] > innerW() - 12) add("error", i, 0, `${name} (${d[0]} mm) leaves no room for the status strip beside it: the ${innerW()} mm opening fits ${innerW() - 12} mm with the strip.`, () => { state.led_strip = false; });
+      if (d[1] > room) add("error", i, 0, `${name} is ${d[1]} mm deep: this rack fits ${room} mm in front of the rear posts. Raise the depth.`,
+        state.rack_d < 240 && d[1] + 34.2 <= 240 ? () => { state.rack_d = Math.min(240, Math.ceil((d[1] + 34.2) / 5) * 5); } : undefined);
+      if (d[0] + 2 < innerW() && state.led_strip && d[0] > innerW() - 12) add("error", i, 0, `${name} (${d[0]} mm) leaves no room for the status strip beside it: the ${innerW()} mm opening fits ${innerW() - 12} mm with the strip.`, () => { state.led_strip = false; });
+      const behind = state.rack_d - 27 - (3.2 + d[1] + 29);   // shelf: room behind the device for a brick bay or the cradle (device_shelf)
+      if (m[0] === "shelf" && m[1] && behind < 50.4) add("error", i, 1, `No room for a power brick behind ${name}: the rack is too shallow.`, () => { m[1] = false; });
+      if (m[0] === "shelf" && m[2] && behind < 22) add("error", i, 1, `No room for the controller cradle behind ${name}: put it in a brick caddy.`, () => { m[2] = false; });
       if (isWide(k) && m[0] !== "rails") add("error", i, 1, `${name} is wide: it sits on rails.`, () => { r[1] = ["rails"]; });
       if (!isWide(k) && m[0] !== "shelf") add("error", i, 1, `${name} is narrow: it sits on a shelf.`, () => { r[1] = ["shelf", false, false]; });
       if (REAR_EXHAUST.includes(k) && b[0] === "solid") add("error", i, 2, `${name} blows air out the back: a solid cover traps it.`, () => { r[2] = ["vent"]; });
