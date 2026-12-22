@@ -7,9 +7,9 @@ joints, magnetic side panels, and an optional status light strip.
 - **Configure it in the browser:** pick your printer and devices, preview the rack in 3D and
   download every STL: the configurator in [`site/`](site/) (published with GitHub Pages).
 - **Model:** OpenSCAD sources, fit checks and print notes in [`hardware/3d-prints/`](hardware/3d-prints/).
-- **HexDen Light:** a status light, a WS2812B strip behind the bezels, one colour per U, driven by an RP2040 over
-  USB from any Linux box: Kubernetes node health, ping or HTTP checks. Firmware, controller and
-  wiring in [`hardware/rack-led/`](hardware/rack-led/).
+- **HexDen Light:** the status light, a WS2812B strip behind the bezels, one colour per U,
+  driven by an RP2040 over USB from any Linux box: Kubernetes node health, ping or HTTP checks.
+  Firmware, controller and wiring in [`hardware/rack-led/`](hardware/rack-led/).
 - **Checks:** `cd hardware/3d-prints && ./check.sh` renders every part and runs every fit check
   (OpenSCAD from PATH, or Docker). CI runs the same script.
 
