@@ -1273,9 +1273,10 @@ module layout_bricks() if (len(rows) > 0) for (i = [0 : len(rows) - 1]) let(r = 
   }
 }
 
-module layout_devices() if (len(rows) > 0) for (i = [0 : len(rows) - 1]) let(d = row_dev(rows[i]))  // the devices themselves, for pictures
+module layout_devices() if (len(rows) > 0) for (i = [0 : len(rows) - 1]) let(d = row_dev(rows[i])) {  // the devices themselves, for pictures and checks
   if (rows[i][0][0] == "fan") fans_placed(len(rows[i][0]) > 1 ? rows[i][0][1] : 80, row_at(i));
   if (!is_undef(d)) for (un = dev_units(d)) translate([un[0], plate_t + gap, row_at(i) * u + dev_floor(d)]) cube([un[1], d[1], d[2]]);
+}
 
 // switch trays at the back (a U whose back is "switch"), and the switch in each, for pictures
 module layout_switch_trays() for (k = [0 : rack_u - 1]) if (u_back(k)[0] == "switch") translate([0, 0, k * u]) switch_tray();
