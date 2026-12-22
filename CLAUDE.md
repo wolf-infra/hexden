@@ -39,8 +39,12 @@ history; renamed from printable-mini-rack the same day (GitHub redirects the old
   issues with one-click fixes; undo/redo; share links (`?c=`) must keep working across versions.
 - Angular: built from the owner's template https://github.com/wolf-361/angular-21-standalone-template
   (feature-first, standalone, signals, Material 3 tokens, Vitest, Playwright, bun). PR #4 removed
-  the template's auth/http parts and uses a shared state service for the panels (see
-  `web/ARCHITECTURE.md`). Switching Pages from `site/` to `web/` is described in PR #4, not done.
+  the template's auth/http parts; PR #8 (stacked on #4) restructures `web/` to the owner's
+  portfolio (https://github.com/wolf-361/portfolio): `core/` + `shared/` + `features/<name>/{models,
+  services,components,pages}`, smart pages / dumb components, signals in services, adapters behind
+  InjectionTokens, layers enforced by eslint-plugin-boundaries (rules in `web/ARCHITECTURE.md`).
+  Switching Pages from `site/` to `web/` is described in PR #4, not done. Shared UI should come
+  from Studio Drave's library `@studiodrave/ui` (private repo studiodrave/angular-ui) once published.
 - Visual identity: "Datum × Tally" was the earlier pick, but **the owner may drop it**: don't tie
   the brand or new UI to it without asking. Logo idea: a hexagon with a "den mouth" notch.
 - Phone layout, start card, 3D drag/drop, faceplate wizard come after the Angular port
@@ -51,8 +55,15 @@ history; renamed from printable-mini-rack the same day (GitHub redirects the old
 - #1 EIA 10-inch (drops the cassette's inner rail at that width; cassette is one-way: a keying
   feature is still to add). #2 hex nuts. **#1 and #2 both edit the cassette code**: the second to
   merge needs a rebase.
-- #4 Angular `web/`. #5 HexDen Light moved here + ping/http sources (after merge: make the ghcr.io
+- #7 combines #1 + #2 with a cassette key and permanent fit checks: merge #7, close #1 and #2.
+- #4 Angular `web/`, #8 its portfolio-style restructure (stacked on #4). #5 HexDen Light moved here + ping/http sources (after merge: make the ghcr.io
   `rack-led-controller` package public). #6 the HexDen name + this file.
+
+## Research and reviews
+
+- `docs/research/printableracks-r3.md`: PrintableRacks (R3) vs HexDen, top missing features.
+- `docs/research/engineering-review-2026-12-21.md`: mechanical/print/thermal review, top 10 fixes,
+  go/no-go for the owner's 6U build.
 
 ## Working rules
 
