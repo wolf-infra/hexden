@@ -8,11 +8,12 @@
 //   parts   posts vs beams and side panels, beams vs side panels, rear covers vs the frame, the
 //           strip carriers vs their post, locked and lifted for insertion (they must only touch)
 //   control gear vs a copy shifted 5 mm down: must NOT be empty (proves the checks can fail)
+//   plates  gear, devices and bricks vs the top and base plates (and the base fan)
 //   cassette the front and back nut cassettes seated in the lowest post piece's channels
 //   cassette-flipped  the same, cassettes flipped: must NOT be empty at 10-inch (the key works)
 include <rack-lib.scad>
 
-check = "frame"; // [frame, screws, joints, parts, stack, devices, bricks, control, cassette, cassette-flipped]
+check = "frame"; // [frame, screws, joints, parts, stack, devices, bricks, plates, control, cassette, cassette-flipped]
 side = "magnet";
 detail = false;
 
@@ -32,6 +33,7 @@ else if (check == "parts") union() {
 }
 else if (check == "devices") intersection() { layout_devices(); union() { layout_gear($gear = "rails"); layout_switch_trays(); } }   // devices vs rails, shelves, ties
 else if (check == "bricks") intersection() { layout_bricks(); union() { frame(); gear(); layout_devices(); } }
+else if (check == "plates") intersection() { union() { gear(); layout_devices(); layout_bricks(); } plates(); }
 else if (check == "stack") intersection() { device_set("hp-mini", 3); device_set("hp-mini", 4); }
 else if (check == "control") intersection() { device_set("hp-mini", 3); translate([0, 0, u - 5]) device_set("hp-mini", 3); }
 

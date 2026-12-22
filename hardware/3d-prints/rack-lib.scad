@@ -1176,6 +1176,9 @@ assert(layout_u <= rack_u, str("the layout needs ", layout_u, " U but the rack h
 rows = concat(base_, fill_blanks && layout_u < rack_u ? [for (k = [layout_u : rack_u - 1]) [["blank"], ["none"], back_legacy(k)]] : []);
 function row_at(i) = spans(rows, i);
 function row_dev(r) = has(panel_kinds, r[0][0]) ? undef : device(r[0][0]);
+// the base fan stands 25 mm into U1: nothing but a panel there (fit check "plates" confirms)
+assert(fan != "base" || len(rows) == 0 || (is_undef(row_dev(rows[0])) && rows[0][1][0] == "none"),
+  str("the 140 mm base fan runs into U1 (", rows[0][0][0], "): leave U1 empty (a blank) or move what is there up"));
 function row_front_u(r) = has(["none", "drawer"], r[0][0]) ? 0 : span(r);   // U of screwed faceplate in this row
 function u_back(k) = let(b = [for (i = [0 : max(len(rows) - 1, 0)]) if (len(rows) > 0 && k >= row_at(i) && k < row_at(i) + span(rows[i])) rows[i][2]]) len(b) > 0 ? b[0] : back_legacy(k);
 

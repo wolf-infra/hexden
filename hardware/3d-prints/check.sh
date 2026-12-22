@@ -103,7 +103,7 @@ mix='layout=[["blank",1],["nuc"],["pi"],["lenovo-tiny"],["hp-mini"],["custom"]]'
 for c in frame screws; do check "mixed $c" -D 'rack_u=10' -D "$mix" -D "check=\"$c\""; done
 six='layout=[["hp-mini"],["hp-mini"],["hp-mini"],["hp-mini"],["sg108e"],["keystone"]]'   # the reference 6U build
 slots6='slots=[[["hp-mini","node-01"],["rails"],["vent"]],[["hp-mini","node-02"],["rails"],["vent"]],[["hp-mini","node-03"],["rails"],["vent"]],[["hp-mini","node-04"],["rails"],["vent"]],[["sg108e"],["shelf",true,false],["slots"]],[["keystone",8],["caddy",3,true],["slots"]]]'   # the same build, per U
-for c in frame screws bricks devices parts joints; do check "6U slots $c" -D 'rack_u=6' -D "$slots6" -D "check=\"$c\""; done
+for c in frame screws bricks devices plates parts joints; do check "6U slots $c" -D 'rack_u=6' -D "$slots6" -D "check=\"$c\""; done
 check "2U device over a splice" -D 'rack_u=6' -D 'led_strip=false' -D 'layout=[["blank",2],["dell-micro"]]' -D 'check="devices"'
 # the catalogue: a device of each category and every front panel, in two racks
 cat1='slots=[[["drawer",1],["drawer"],["vent"]],[["fan",80],["none"],["vent"]],[["brush"],["none"],["slots"]],[["open-shelf",1],["tray",true],["vent"]],[["pi-x2"],["shelf",false,true],["vent"]],[["lite8-poe"],["shelf",true,false],["slots"]],[["hdd-35"],["shelf",false,false],["vent"]],[["nuc-slim"],["shelf",false,false],["vent"]]]'
@@ -126,6 +126,7 @@ for c in frame devices bricks; do
   check "deepest shelf $c" -D 'rack_u=2' -D 'custom_device=[150,195,30]' -D 'slots=[[["custom"],["shelf",false,false],["vent"]]]' -D "check=\"$c\""
   check "deepest rails $c" -D 'rack_u=2' -D 'custom_device=[175,195,30]' -D 'slots=[[["custom"],["rails"],["vent"]]]' -D 'led_strip=false' -D "check=\"$c\""
 done
+check "base fan plates" -D 'fan="base"' -D 'feet_h=15' -D 'check="plates"'   # the default layout: a blank in U1
 for p in monolith studio; do for c in joints parts; do check "$p $c" -D "preset=\"$p\"" -D "check=\"$c\""; done; done
 
 # the checks can fail: a planted overlap and a too-small printer must be caught
@@ -137,6 +138,8 @@ if grep -q 'top level object is empty' "$OUT/control.log" || python3 overlap-rep
 # a too-wide device says "too wide" first, not the strip carrier beside it
 scad -D 'custom_device=[200,100,25]' -D 'slots=[[["custom"],["rails"],["vent"]]]' -D 'rack_u=2' -o "$OUT/x.stl" fit-check.scad >"$OUT/control.log" 2>&1 || true
 grep -m1 'Assertion' "$OUT/control.log" | grep -q 'too wide' || { cat "$OUT/control.log"; fail "a too-wide device must be reported as too wide first"; }
+# the base fan is refused under a device in U1
+if scad --hardwarnings -D 'fan="base"' -D 'rack_u=6' -D "$six" -D 'part="preview-plates"' -o "$OUT/x.stl" rack-frame.scad >/dev/null 2>&1; then fail "a base fan under a PC in U1 was not rejected"; fi
 # a device deeper than the rack is refused (it would hit the rear covers)
 if scad --hardwarnings -D 'custom_device=[150,196,30]' -D 'slots=[[["custom"],["shelf",false,false],["vent"]]]' -D 'rack_u=2' -D 'part="preview-rails"' -o "$OUT/x.stl" rack-frame.scad >/dev/null 2>&1; then fail "a 196 mm deep device was not rejected"; fi
 if scad --hardwarnings -D 'bed=[180,180,180]' -D 'part="hp-front"' -o "$OUT/x.stl" rack-frame.scad >/dev/null 2>&1; then fail "a 180 mm bed was not rejected"; fi

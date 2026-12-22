@@ -268,6 +268,12 @@ function validate() {
       host >= 0 ? () => { state.rows[host][1][2] = true; } : undefined);
     if (cradles > 1) add("warn", null, null, `${cradles} controller cradles: one is enough.`);
   }
+  const r0 = state.rows[0];
+  if (state.fan === "base" && r0 && (isDevice(r0[0][0]) || r0[1][0] !== "none")) add("error", 0, isDevice(r0[0][0]) ? 0 : 1,
+    `The base fan stands 25 mm into U1 and runs into ${SHORT[r0[0][0]] ?? r0[0][0]}: leave U1 empty.`, () => {
+      const e = state.rows.findIndex((r) => r[0][0] === "empty");   // move an empty U to the bottom, or drop the fan
+      if (e > 0) state.rows.unshift(state.rows.splice(e, 1)[0]); else state.fan = "none";
+    });
   const pcs = state.rows.filter((r) => REAR_EXHAUST.includes(r[0][0])).length;
   const places = state.rows.reduce((a, r) => a + (r[1][0] === "caddy" ? r[1][1] : r[1][0] === "shelf" && r[1][1] ? 1 : 0), 0);
   if (pcs > places) add("warn", null, null, `${pcs} mini PCs, ${places} brick place${places === 1 ? "" : "s"}: ${pcs - places} power brick${pcs - places > 1 ? "s stay" : " stays"} outside the rack.`);
