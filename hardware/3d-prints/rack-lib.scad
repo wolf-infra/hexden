@@ -7,7 +7,7 @@
 // EVERY part prints in one piece on a 210 x 210 mm bed (Anycubic Mega Pro); long beams and
 // faceplates print on the diagonal. 1U = 44.45 mm with EIA hole spacing.
 //
-// ONE fastener everywhere: M6 x 12 button head (ISO 7380) + M6 square nut (DIN 557).
+// ONE fastener everywhere: M6 x 12 button head (ISO 7380) + M6 square nut (DIN 557, or hex: nut_shape).
 // Every joint clamps exactly `clamp` = 6 mm (a 3 mm flange on a 3 mm wall), so the screw
 // always gets a full nut. Axes: x = width, y = depth (front at y = 0), z = height.
 
@@ -59,6 +59,18 @@ nut_t = 5.6;
 cas_t = 5;             // rack nut cassette: as thick as the nut (the pockets go through)
 cas_w = nut_w + 2;     // 1 mm rails beside each nut
 cas_pocket = 10.2;     // pocket length along the cassette: a light press fit on a 10 mm nut (tune with the fit test)
+nut_shape = "square";  // [square, hex] square = DIN 557; hex = ISO 4032 / DIN 934 (10 mm AF, <= 5.2 mm thick, not nyloc)
+nut_af = 10.1;         // hex pocket across the flats: a light press fit on a 10 mm AF nut (tune with the fit test)
+nut_h = nut_shape == "hex" ? 5.2 : 5;   // nut thickness (max): it rides in the cas_t + 0.4 channel
+// pocket length along the slide (the post for a cassette, x for corner nut A): a hex points its corners that way
+function nut_len() = nut_shape == "hex" ? nut_af / cos(30) : cas_pocket;
+// 2D nut pocket, centred, slide axis along y (hex: flats face +-x). c = clearance taken off each side (keys).
+// open: the +x side opens through the cassette edge (no inner rail); a hex keeps its slanted faces, so it stays captive
+module nut_hole(c = 0, open = false) {
+  if (nut_shape == "hex") rotate(30) circle(d = (nut_af - 2 * c) / cos(30), $fn = 6);
+  else square([nut_w, cas_pocket] - [2 * c, 2 * c], center = true);
+  if (open) let(l = nut_shape == "hex" ? nut_len() / 2 : cas_pocket) translate([0, -l / 2]) square([cas_w, l]);
+}
 flange = 3;            // printed flange under every screw head
 wall = 3;              // printed wall in front of every nut
 clamp = flange + wall;
@@ -174,6 +186,18 @@ ear_x = [hole_x, W - hole_x];
 cas_in = post_w - hole_x - nut_w / 2 - 0.2 - 1.6 >= 1 ? 1 : 0;
 cas_out = cas_w - nut_w - cas_in;
 cas_x = hole_x - nut_w / 2 - cas_out;  // cassette outer edge, post x
+// Key: an open-sided cassette is not symmetric, and flipped it puts the nuts 2 mm off the holes. Its two
+// outer-rail edges get a 45 deg chamfer and the channel a matching rib in both outer corners: 0.28 mm
+// clearance along the chamfer, and a flipped cassette meets the ribs with its square corners.
+cas_key = cas_in == 0;
+cas_key_c = 1.2;       // chamfer / rib leg
+module cas_channel(h) difference() {   // nut channel, post coordinates from its outer-front corner
+  cube([cas_w + 0.4, cas_t + 0.4, h]);
+  if (cas_key) for (m = [0, 1]) translate([0, m * (cas_t + 0.4), -1]) mirror([0, m, 0])
+    linear_extrude(h + 2) polygon([[-1, -1], [cas_key_c + 1, -1], [-1, cas_key_c + 1]]);
+}
+module cas_chamfers(l) if (cas_key) for (z = [0, cas_t])   // cassette outer-rail edges (x = 0)
+  translate([0, -1, z]) rotate([-90, 0, 0]) linear_extrude(l + 2) rotate(45) square(cas_key_c * sqrt(2), center = true);
 side_y0 = front_y + post_d - side_overlap;
 side_y1 = rear_y + side_overlap;
 side_len = side_y1 - side_y0 - 0.4;     // 0.2 mm clearance at each end
@@ -200,6 +224,12 @@ assert(tongue + 1 < sc_lock_z - 0.15 && sc_lock_z + sc_tab + sc_travel + 1 + wal
 assert(fits_bed([plate_w, u], plate_t), "1U faceplate doesn't fit the printer: lower narrow_w");
 assert(fits_bed([(seg_max + 1) * u + 2 * beam_h, cas_w], cas_t), "nut cassette doesn't fit the printer: lower seg_max");
 assert(cas_x + cas_w + 0.2 + 1.6 <= post_w, "the rack nut channel needs a 1.6 mm wall to the inner face: widen plate_w");
+assert(nut_h <= cas_t + 0.2, "nut too thick for its 5.4 mm channel");
+assert(min([for (i = [0 : len(cas_z) - 1]) (i == len(cas_z) - 1 ? u + cas_z[0] : cas_z[i + 1]) - cas_z[i], rail_z + b_z, u - rail_z + b_z]) - nut_len() >= 2,
+  "nut cassette web under 2 mm: hex nuts need front_screws = middle");
+assert(beam_h - (b_z + nut_len() / 2 + 0.6) >= 1.199, "top back nut channel needs a 1.2 mm roof");
+assert(a_x - a_half >= 1.199 && post_w - (a_x + a_slide + a_half) >= 1.199, "corner nut A pocket needs 1.2 mm outer and inner walls");
+assert(sb_floor >= 0.799, "side beam: the B screw head window needs a 0.8 mm floor");
 assert(hole_x + bolt_hole / 2 <= post_w - 1 && hole_x - bolt_hole / 2 - px >= 3, "rack holes must land on the posts, 3 mm from the faceplate edge");
 assert(fits_bed([plate_w, panel_h], plate_t + 30), "HP faceplate doesn't fit the printer");
 
@@ -424,14 +454,20 @@ module post_piece(n = seg_max, bottom = true, top = true) {
     // open only at the piece ends (covered by the cross beams or the next piece)
     for (k = [0 : n - 1], z = hole_z)
       translate([hole_x, -lip_t - 1, k * u + z]) rotate([-90, 0, 0]) cylinder(d = bolt_hole, h = lip_t + 1 + wall + cas_t + 1.2);
-    translate([cas_x - 0.2, wall, -1]) cube([cas_w + 0.4, cas_t + 0.4, n * u + 2]);
+    translate([cas_x - 0.2, wall, -1]) cas_channel(n * u + 2);
     for (e = ends) {
       ez = e == 1 ? n * u : 0;
       dir = e == 1 ? -1 : 1;
       // A: cross beam screw, vertical. The nut drops in through the end face beside its spot and
       // slides under the 3 mm end wall: the opening is under the cross beam, the faces stay closed.
-      translate([a_x - nut_w / 2, a_y - nut_w / 2, e == 1 ? ez - wall - nut_t : ez + wall]) cube([nut_w, nut_w, nut_t]);
-      translate([a_x + nut_w / 2 - 0.01, a_y - nut_w / 2, e == 1 ? ez - wall - nut_t : ez - 1]) cube([nut_w + 0.01, nut_w, wall + nut_t + 1]);
+      if (nut_shape == "hex") {   // flats face +-y, corners along the slide (x)
+        translate([0, 0, e == 1 ? ez - wall - nut_t : ez + wall]) linear_extrude(nut_t)
+          hull() for (dx = [0, a_slide]) translate([a_x + dx, a_y]) rotate(90) nut_hole();
+        translate([a_x + a_slide, a_y, e == 1 ? ez - wall - nut_t : ez - 1]) linear_extrude(wall + nut_t + 1) rotate(90) nut_hole();
+      } else {
+        translate([a_x - nut_w / 2, a_y - nut_w / 2, e == 1 ? ez - wall - nut_t : ez + wall]) cube([nut_w, nut_w, nut_t]);
+        translate([a_x + nut_w / 2 - 0.01, a_y - nut_w / 2, e == 1 ? ez - wall - nut_t : ez - 1]) cube([nut_w + 0.01, nut_w, wall + nut_t + 1]);
+      }
       translate([a_x, a_y, e == 1 ? ez - deep : -1]) cylinder(d = bolt_hole, h = deep + 1);
       // B: side beam screw, through the extension's 3 mm bay-face wall into the back cassette
       bz = ez - dir * b_z;
@@ -448,7 +484,7 @@ module post_piece(n = seg_max, bottom = true, top = true) {
     // beam nuts (B). Open at the bottom of the piece (the rack's underside for the lowest one),
     // closed at the top of the rack just past the top B nut.
     translate([cas_x - 0.2, back_y, bottom ? -beam_h - 1 : -1])
-      cube([cas_w + 0.4, cas_t + 0.4, (top ? n * u + b_z + cas_pocket / 2 + 0.6 : n * u + 1) - (bottom ? -beam_h - 1 : -1)]);
+      cas_channel((top ? n * u + b_z + nut_len() / 2 + 0.6 : n * u + 1) - (bottom ? -beam_h - 1 : -1));
     for (k = [0 : n - 1]) translate([hole_x, post_d + 1, k * u + rail_z]) rotate([90, 0, 0]) cylinder(d = bolt_hole, h = 1 + wall + cas_t + 1.4);
     // side panel recess on the outer face: a magnet pocket near each end (the recess edge and the
     // frames locate the panel; the magnets only hold it on)
@@ -472,16 +508,18 @@ module post_print(n, bottom, top) translate([0, 0, post_w]) rotate([0, 90, 0]) p
 // the front one carries the rack nuts, the back one the rail nuts and the side beam nuts (B).
 function cas_u(i) = (i == n_seg - 1 ? rack_u : seg_start[i + 1] + 1) - (i == 0 ? 0 : seg_start[i] + 1);
 function cas_lo(i, back) = i == 0 ? (back ? -beam_h : 0) : (seg_start[i] + 1) * u;
-function cas_hi(i, back) = i == n_seg - 1 ? (back ? H + b_z + cas_pocket / 2 + 0.6 : H) : (seg_start[i + 1] + 1) * u;
+function cas_hi(i, back) = i == n_seg - 1 ? (back ? H + b_z + nut_len() / 2 + 0.6 : H) : (seg_start[i + 1] + 1) * u;
 function cas_nuts(i, back) = let(lo = cas_lo(i, back), hi = cas_hi(i, back), k0 = round(max(lo, 0) / u), k1 = round(min(hi, H) / u) - 1)
   [for (k = [k0 : k1], z = back ? [rail_z] : cas_z) k * u + z, if (back && i == 0) -b_z, if (back && i == n_seg - 1) H + b_z];
 module cassette(i, back = false) let(lo = cas_lo(i, back)) difference() {
   cube([cas_w, cas_hi(i, back) - lo - 0.4, cas_t]);
-  for (z = cas_nuts(i, back)) translate([cas_out, z - lo - 0.2 - cas_pocket / 2, -1]) cube([nut_w + 1 - cas_in, cas_pocket, cas_t + 2]);
+  for (z = cas_nuts(i, back)) translate([cas_out + nut_w / 2, z - lo - 0.2, -1]) linear_extrude(cas_t + 2) nut_hole(open = cas_in == 0);
+  cas_chamfers(cas_hi(i, back) - lo - 0.4);
 }
 module cassette_u(n) difference() {   // a short front cassette, n U (fit test)
   cube([cas_w, n * u - 0.4, cas_t]);
-  for (k = [0 : n - 1], z = cas_z) translate([cas_out, k * u + z - 0.2 - cas_pocket / 2, -1]) cube([nut_w + 1 - cas_in, cas_pocket, cas_t + 2]);
+  for (k = [0 : n - 1], z = cas_z) translate([cas_out + nut_w / 2, k * u + z - 0.2, -1]) linear_extrude(cas_t + 2) nut_hole(open = cas_in == 0);
+  cas_chamfers(n * u - 0.4);
 }
 
 // --- frame ends ------------------------------------------------------------
@@ -490,7 +528,12 @@ module cassette_u(n) difference() {   // a short front cassette, n U (fit test)
 // counterbore: one M6 x 12 clamps both into the post's corner nut.
 a_x = 7.2; a_y = 14.8;  // cross beam screw, in post coordinates (its nut and drop-in pocket keep 1.2 mm walls)
 peg = [5, 5];           // beam registration peg, in post coordinates
-b_x = hole_x; b_z = 7;  // side beam screw: x in the post (on the back cassette), height inside the frame band
+a_slide = nut_shape == "hex" ? 9.75 : nut_w;   // nut A drop-in spot, +x of the screw (hex: the most that keeps the 1.2 mm inner wall)
+a_half = nut_shape == "hex" ? nut_len() / 2 : nut_w / 2;   // nut A pocket half-length along x
+// side beam screw: x in the post (on the back cassette), height inside the frame band
+// (hex: 0.7 mm lower, so the top back channel, a longer hex pocket above the top B nut, keeps a 1.2 mm roof)
+b_x = hole_x; b_z = nut_shape == "hex" ? 6.3 : 7;
+sb_floor = min(1.2, b_z - head_d / 2);   // side beam: wall under the B screw head window (hex: 0.8)
 corner_pts = [for (x = [a_x, W - a_x], y = [front_y + a_y, rear_y + post_d - a_y]) [x, y]];
 
 // Frame corners: the cross beam (front/back) sits on the front cb mm of each post top and is
@@ -505,8 +548,13 @@ module cross_beam(y, base = false) {
     union() {
       chamfered_bar(beam_h, base) translate([0, y0]) front_round_2d([W, d, beam_h], back = !front);
       // a key under each corner fills the post's drop-in pocket: it pushes nut A home and holds it
-      for (p = corner_pts) if (abs(p[1] - (front ? front_y : rear_y + post_d)) < cb)
-        translate([p[0] + (p[0] < W / 2 ? 1 : -1) * nut_w - nut_w / 2 + 0.35, p[1] - nut_w / 2 + 0.35, -(wall + nut_t - 0.3)])
+      for (p = corner_pts) if (abs(p[1] - (front ? front_y : rear_y + post_d)) < cb) let(s = p[0] < W / 2 ? 1 : -1)
+        if (nut_shape == "hex")   // hex 9.7 AF, its tip cut back 0.2 mm short of the nut's corner
+          translate([p[0], p[1], -(wall + nut_t - 0.3)]) linear_extrude(wall + nut_t - 0.3 + 0.01) intersection() {
+            translate([s * a_slide, 0]) rotate(90) nut_hole(0.2);
+            translate([s > 0 ? a_half + 0.2 : -a_half - 0.2 - 20, -10]) square(20);
+          }
+        else translate([p[0] + s * nut_w - nut_w / 2 + 0.35, p[1] - nut_w / 2 + 0.35, -(wall + nut_t - 0.3)])
           cube([nut_w - 0.7, nut_w - 0.7, wall + nut_t - 0.3 + 0.01]);
     }
     for (p = corner_pts) if (abs(p[1] - (front ? front_y : rear_y + post_d) ) < cb) {
@@ -545,7 +593,7 @@ module side_beam(x, grip = true, base = false) {
       dirn = end == 0 ? 1 : -1;
       // window for the screw head, open on the inner face
       // (30 long: the short leg of a 4 mm hex key is 25 mm)
-      translate([left ? x + 9 : x - 1, end == 0 ? yf + flange : yf - flange - 30, 1.2]) cube([post_w - 9 + 1, 30, beam_h - 2.4]);
+      translate([left ? x + 9 : x - 1, end == 0 ? yf + flange : yf - flange - 30, sb_floor]) cube([post_w - 9 + 1, 30, beam_h - 1.2 - sb_floor]);
       // B hole through the 3 mm floor
       translate([left ? x + b_x : x + post_w - b_x, yf - dirn, b_z]) rotate([end == 0 ? -90 : 90, 0, 0]) cylinder(d = bolt_hole, h = flange + 2);
     }
@@ -1314,7 +1362,7 @@ module bom() {
   covers = 2 * len([for (b = backs) if (has(["vent", "slots", "solid"], b)) 1]);   // rear covers: 2 per U
   clips = covers == 0 ? 6 : 0;                                                       // cable clips (they clash with rear covers)
   screws = corner + gear + covers + clips + 4 * len([for (b = backs) if (b == "switch") 1]);
-  echo(str("BOM ", rack_u, "U: ", screws, " x M6x12 button head + ", screws, " x M6 square nut",
+  echo(str("BOM ", rack_u, "U: ", screws, " x M6x12 button head + ", screws, nut_shape == "hex" ? " x M6 hex nut, ISO 4032 / DIN 934 (10 mm AF, ≤ 5.2 mm thick, plain, not nyloc)" : " x M6 square nut",
            panels > 0 ? str(", ", panels * 4 * 2, " x ", magnets, " mm magnets (4 per panel + 4 facing them in the posts)") : "",
            fan == "base" ? ", 1 x 140 mm fan" : ""));
 
