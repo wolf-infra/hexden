@@ -8,9 +8,11 @@
 //   parts   posts vs beams and side panels, beams vs side panels, rear covers vs the frame, the
 //           strip carriers vs their post, locked and lifted for insertion (they must only touch)
 //   control gear vs a copy shifted 5 mm down: must NOT be empty (proves the checks can fail)
+//   cassette the front and back nut cassettes seated in the lowest post piece's channels
+//   cassette-flipped  the same, cassettes flipped: must NOT be empty at 10-inch (the key works)
 include <rack-lib.scad>
 
-check = "frame"; // [frame, screws, joints, parts, stack, devices, bricks, control]
+check = "frame"; // [frame, screws, joints, parts, stack, devices, bricks, control, cassette, cassette-flipped]
 side = "magnet";
 detail = false;
 
@@ -32,3 +34,10 @@ else if (check == "devices") intersection() { layout_devices(); union() { layout
 else if (check == "bricks") intersection() { layout_bricks(); union() { frame(); gear(); layout_devices(); } }
 else if (check == "stack") intersection() { device_set("hp-mini", 3); device_set("hp-mini", 4); }
 else if (check == "control") intersection() { device_set("hp-mini", 3); translate([0, 0, u - 5]) device_set("hp-mini", 3); }
+
+// nut cassettes in post coordinates: length up the post, thickness from the channel front + 0.2
+module cassettes_seated(flip = false) for (b = [false, true])
+  translate([cas_x, (b ? back_y : wall) + 0.2 + cas_t, cas_lo(0, b) + 0.2]) rotate([90, 0, 0])
+    if (flip) translate([cas_w, 0, 0]) mirror([1, 0, 0]) cassette(0, b); else cassette(0, b);
+if (check == "cassette" || check == "cassette-flipped")
+  intersection() { post_piece(segs[0], true, n_seg == 1); cassettes_seated(check == "cassette-flipped"); }

@@ -100,11 +100,18 @@ for u in 8 5; do check "magnet ${u}U parts" -D 'side="magnet"' -D "rack_u=$u" -D
 ten=(-D 'standard="10inch"' -D 'printer="custom"' -D 'custom_bed=[256,256,256]')   # EIA 10-inch: open-sided cassettes keep the inner wall
 for c in frame screws joints parts stack; do check "10inch $c" "${ten[@]}" -D "check=\"$c\""; done
 for c in joints parts; do check "10inch hex $c" "${ten[@]}" -D 'nut_shape="hex"' -D "check=\"$c\""; done
+for n in square hex; do   # nut cassettes seated in their channels, narrow and 10-inch (keyed)
+  check "cassette $n" -D "nut_shape=\"$n\"" -D 'check="cassette"'
+  check "10inch cassette $n" "${ten[@]}" -D "nut_shape=\"$n\"" -D 'check="cassette"'
+done
 for p in monolith studio; do for c in joints parts; do check "$p $c" -D "preset=\"$p\"" -D "check=\"$c\""; done; done
 
 # the checks can fail: a planted overlap and a too-small printer must be caught
 scad -D 'check="control"' -o "$OUT/control.stl" fit-check.scad >"$OUT/control.log" 2>&1 || true
 if grep -q 'top level object is empty' "$OUT/control.log" || python3 overlap-report.py "$OUT/control.stl" >/dev/null; then fail "control overlap not detected"; fi
+# a flipped 10-inch cassette must hit the key ribs
+scad "${ten[@]}" -D 'check="cassette-flipped"' -o "$OUT/control.stl" fit-check.scad >"$OUT/control.log" 2>&1 || true
+if grep -q 'top level object is empty' "$OUT/control.log" || python3 overlap-report.py "$OUT/control.stl" >/dev/null; then fail "flipped 10-inch cassette not caught by the key"; fi
 if scad --hardwarnings -D 'bed=[180,180,180]' -D 'part="hp-front"' -o "$OUT/x.stl" rack-frame.scad >/dev/null 2>&1; then fail "a 180 mm bed was not rejected"; fi
 echo "ok: control"
 rm -f "$OUT"/{check,side,x,bom,control}.stl "$OUT"/*.log
