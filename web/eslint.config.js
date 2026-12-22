@@ -23,11 +23,16 @@ export default tseslint.config(
   {
     plugins: { boundaries },
     settings: {
+      // First match wins: a feature's layers before the three pillars.
       'boundaries/elements': [
-        { type: 'core', pattern: ['src/app/core/**'] },
-        { type: 'shared', pattern: ['src/app/shared/**'] },
-        { type: 'features', pattern: ['src/app/features/**'] },
+        { type: 'models', pattern: 'src/app/features/*/models/**' },
+        { type: 'services', pattern: 'src/app/features/*/services/**' },
+        { type: 'components', pattern: 'src/app/features/*/components/**' },
+        { type: 'pages', pattern: 'src/app/features/*/pages/**' },
+        { type: 'core', pattern: 'src/app/core/**' },
+        { type: 'shared', pattern: 'src/app/shared/**' },
       ],
+      'import/resolver': { typescript: true },
     },
     rules: {
       // app- for feature/core components, ui- for shared components
@@ -58,15 +63,48 @@ export default tseslint.config(
         },
       ],
 
-      // Enforce import rules from ADR-0001
+      // Enforce import rules from ADR-0001, and the feature's layers (ARCHITECTURE.md):
+      // models are pure, services never touch the UI, components never inject services.
       'boundaries/dependencies': [
         'error',
         {
           default: 'disallow',
           rules: [
-            { from: 'features', allow: ['core', 'shared'] },
-            { from: 'shared', allow: [] },
-            { from: 'core', allow: ['shared'] },
+            { from: { type: 'models' }, allow: { to: { type: ['models', 'shared'] } } },
+            {
+              from: { type: 'services' },
+              allow: { to: { type: ['models', 'services', 'shared'] } },
+            },
+            {
+              from: { type: 'components' },
+              allow: { to: { type: ['models', 'components', 'shared'] } },
+            },
+            {
+              from: { type: 'pages' },
+              allow: { to: { type: ['models', 'services', 'components', 'shared', 'core'] } },
+            },
+            { from: { type: 'shared' }, allow: { to: { type: 'shared' } } },
+            { from: { type: 'core' }, allow: { to: { type: 'shared' } } },
+          ],
+        },
+      ],
+    },
+  },
+
+  // Models are pure TypeScript: no three.js, no zip, no Angular beyond injection tokens
+  // (the adapters' interfaces). The browser lives in services/.
+  {
+    files: ['src/app/features/*/models/**/*.ts'],
+    ignores: ['**/*.spec.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['three', 'three/*', 'jszip', 'openscad-wasm', '@angular/*', '!@angular/core'],
+              message: 'Models are pure: put browser and library code in services/.',
+            },
           ],
         },
       ],
