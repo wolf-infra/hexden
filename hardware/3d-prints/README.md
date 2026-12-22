@@ -45,14 +45,28 @@ sends exists in the model (`site/check-params.py`).
 62 × M6 × 12 button head, 62 × M6 square nuts (78 with `front_screws = "outer"`), and 32 × 6 × 2 mm magnets if you use
 magnetic side panels (or 5 × 2 mm with `magnets = "5x2"`).
 
+## Devices and panels
+
+Every preset in `device()` (rack-lib.scad) carries its spec-sheet size and source. All of them
+fit the narrow 192 mm opening; a device wider than 172 mm sits on rails, the rest on a drop-in
+shelf (with dividers for the two-up entries). Up to 35 mm high is 1U, up to 80 mm 2U.
+
+| Category | Presets |
+|---|---|
+| Mini PCs | `hp-mini` (HP Elite/ProDesk G2–G9 Mini), `lenovo-tiny`, `dell-micro` (2U; wants the status strip off: 182 mm leaves no room for its carrier), `nuc`, `nuc-slim`, `beelink-ser`, `beelink-eq`, `minisforum-um`, `gmktec-g3` |
+| Single-board computers | `pi` (Pi 5/4 in the official case), `pi-x2`, `zimaboard`, `opi5` |
+| Switches and routers | `sg108e`, `sg105`, `gs308`, `gs305`, `flex-mini`, `lite8-poe`, `hex`, `crs305`, `beryl-ax` |
+| Storage | `hdd-35`, `ssd-25-x2` |
+| Panels | `keystone`, `brush` (printed fingers over a cable slot), `fan` (2 × 80 mm in 2U, or one 92 / 120 mm in 3U), `open-shelf` (open frame + lipped tray), `drawer` (1–3U box on plain rails), `blank` |
+
 ## Options (`rack-lib.scad`)
 
 | Option | Values |
 |---|---|
 | `printer` | `mega-pro` (210), `ender3` (220), `prusa-mk4` (250 × 210), `bambu` (256), `custom` + `custom_bed` |
 | `standard` | `narrow` (fits any bed from 210 mm), `10inch` (EIA 10-inch: 222.25 mm opening, 236.525 mm hole pitch, needs a 256 mm bed) or `custom` (`custom_w`) |
-| `layout` | Bottom to top: `hp-mini`, `lenovo-tiny`, `dell-micro`, `nuc`, `pi`, `custom` (+ `custom_device`), `["blank", n]`, `["empty", n]` |
-| `slots` | Per U, bottom to top: `[front, middle, back]`. Front: a device with its hostname, `["keystone", ports]`, `["blank"]`, `["none"]`. Middle: `["rails"]`, `["shelf", bay, cradle]`, `["caddy", bricks, cradle]`, `["tray"]`, `["none"]`. Back: `["vent"]`, `["slots"]`, `["solid"]`, `["switch"]`, `["open"]`. Empty: built from `layout` with the defaults |
+| `layout` | Bottom to top: any device below, `custom` (+ `custom_device`), `["blank", n]`, `["empty", n]` |
+| `slots` | Per U, bottom to top: `[front, middle, back]`. Front: a device with its hostname, `["keystone", ports]`, `["brush"]`, `["fan", 80\|92\|120]`, `["open-shelf", n]`, `["drawer", n]`, `["blank"]`, `["none"]`. Middle: `["rails"]`, `["shelf", bay, cradle]`, `["caddy", bricks, cradle]`, `["tray", lip]`, `["drawer"]`, `["none"]`. Back: `["vent"]`, `["slots"]`, `["solid"]`, `["switch"]`, `["open"]`. Empty: built from `layout` with the defaults |
 | `rack_u` | Any height. 8 → 4U + 4U pieces, 6 → 3 + 3, 10 → 4 + 3 + 3 |
 | `pattern` | Vent cell shape: `hex`, `circle`, `slot`, `louvre`, `diamond`, `flute` (shallow vertical grooves, slots in the groove floors); size `hex_d`, open area `fade_cut` |
 | `front_screws` | `middle` (2 per faceplate, the middle hole each side) or `outer` (4) |

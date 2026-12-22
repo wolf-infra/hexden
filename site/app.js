@@ -4,19 +4,63 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { STLLoader } from "three/addons/loaders/STLLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
-// ---- catalogue (sizes mirror device() in rack-lib.scad) ------------------------------
-const DEVICES = {
-  "hp-mini": "HP EliteDesk / ProDesk Mini", "lenovo-tiny": "Lenovo ThinkCentre Tiny",
-  "dell-micro": "Dell OptiPlex Micro", nuc: "Intel / ASUS NUC", pi: "Raspberry Pi 4 / 5 (case)",
-  sg108e: "TP-Link TL-SG108E switch", custom: "Custom size",
-  keystone: "Keystone patch panel", blank: "Blank (vented)", empty: "Empty U",
-};
-const SHORT = { "hp-mini": "HP Mini", "lenovo-tiny": "Lenovo Tiny", "dell-micro": "Dell Micro", nuc: "NUC", pi: "Raspberry Pi",
-  sg108e: "TL-SG108E", custom: "Custom", keystone: "Keystone panel", blank: "Blank", empty: "Empty" };
-const DEV = { "hp-mini": [177.8, 175, 34], "lenovo-tiny": [179, 183, 34.5], "dell-micro": [182, 178, 36], nuc: [117, 112, 54], pi: [92, 63, 30], sg108e: [158, 101, 25] };
-const REAR_EXHAUST = ["hp-mini", "lenovo-tiny", "dell-micro", "nuc"];
-const PANELS = ["blank", "empty", "keystone"];
+// ---- catalogue: categories as in device() in rack-lib.scad ---------------------------------
+// dims [w, d, h(, units, gap)] mirror device() exactly (check-params.py compares them); w is the
+// face that looks out. Items without dims are panels. Every device fits the narrow 192 mm opening.
+const CATALOGUE = [
+  { id: "mini", title: "Mini PCs", items: [
+    { k: "hp-mini", name: "HP EliteDesk / ProDesk Mini", short: "HP Mini", dims: [177.8, 175, 34], note: "400/600/800 G2 to G9 Mini. Open bezel, light bar, name tag." },
+    { k: "lenovo-tiny", name: "Lenovo ThinkCentre Tiny", short: "Lenovo Tiny", dims: [179, 183, 34.5], note: "M7x0q / M9x0q, M70q to M90q, M75q. Open bezel, light bar, name tag." },
+    { k: "dell-micro", name: "Dell OptiPlex Micro", short: "Dell Micro", dims: [182, 178, 36], note: "3000 / 5000 / 7000 Micro. On rails, 2U plate." },
+    { k: "nuc", name: "Intel / ASUS NUC, tall", short: "NUC tall", dims: [117, 112, 54], note: "NUC 8 to 14 Pro tall chassis, on a shelf." },
+    { k: "nuc-slim", name: "Intel / ASUS NUC, slim", short: "NUC slim", dims: [117, 112, 37], note: "NUC 8 to 14 Pro slim chassis, on a shelf." },
+    { k: "beelink-ser", name: "Beelink SER5 / SER6", short: "Beelink SER", dims: [126, 113, 42], note: "On a shelf." },
+    { k: "beelink-eq", name: "Beelink EQ12", short: "Beelink EQ12", dims: [124, 112, 38], note: "EQ12 / EQ12 Pro, on a shelf." },
+    { k: "minisforum-um", name: "Minisforum UM790 Pro", short: "Minisforum UM", dims: [130, 126, 52.3], note: "UM790 Pro / UM780 XTX, on a shelf." },
+    { k: "gmktec-g3", name: "GMKtec NucBox G3", short: "GMKtec G3", dims: [114, 106, 42.5], note: "G3 / G3 Plus, on a shelf." },
+  ] },
+  { id: "sbc", title: "Single-board computers", items: [
+    { k: "pi", name: "Raspberry Pi 5 / 4 (case)", short: "Raspberry Pi", dims: [98, 70, 31], note: "One Pi in the official case, on a shelf." },
+    { k: "pi-x2", name: "Two Raspberry Pis (case)", short: "2 × Pi", dims: [170, 98, 31, 2, 30], note: "Network end out, a divider between, room for the USB-C plugs." },
+    { k: "zimaboard", name: "ZimaBoard 832 / 432", short: "ZimaBoard", dims: [138.7, 81.4, 34.9], note: "Ports to the front, on a shelf." },
+    { k: "opi5", name: "Orange Pi 5 (bare board)", short: "Orange Pi 5", dims: [100, 62, 25], note: "Board with a heatsink and feet, on a shelf." },
+  ] },
+  { id: "network", title: "Switches and routers", items: [
+    { k: "sg108e", name: "TP-Link TL-SG108E / SG108", short: "TL-SG108E", dims: [158, 101, 25], note: "8 ports to the front, a power brick behind it." },
+    { k: "sg105", name: "TP-Link TL-SG105 / SG105E", short: "TL-SG105", dims: [100, 98, 25], note: "5 ports to the front." },
+    { k: "gs308", name: "Netgear GS308 / GS308E / GS108E", short: "GS308", dims: [158, 101, 29], note: "8 ports to the front." },
+    { k: "gs305", name: "Netgear GS305 / GS305E", short: "GS305", dims: [101, 94, 29], note: "5 ports to the front." },
+    { k: "flex-mini", name: "UniFi Switch Flex Mini", short: "Flex Mini", dims: [107, 70, 21], note: "USW-Flex-Mini, 5 ports." },
+    { k: "lite8-poe", name: "UniFi Switch Lite 8 PoE", short: "Lite 8 PoE", dims: [163.7, 99.6, 31.7], note: "USW-Lite-8-PoE, ports on the long side." },
+    { k: "hex", name: "MikroTik hEX / hEX S", short: "hEX", dims: [113, 89, 28], note: "RB750Gr3 / RB760iGS router." },
+    { k: "crs305", name: "MikroTik CRS305", short: "CRS305", dims: [141, 115, 28], note: "CRS305-1G-4S+IN, 4 × SFP+." },
+    { k: "beryl-ax", name: "GL.iNet Beryl AX", short: "Beryl AX", dims: [120, 74, 27], note: "GL-MT3000 travel router." },
+  ] },
+  { id: "storage", title: "Storage", items: [
+    { k: "hdd-35", name: "3.5\" drive", short: "3.5\" HDD", dims: [101.6, 147, 26.1], note: "Lying flat, on a USB / SATA dock board." },
+    { k: "ssd-25-x2", name: "Two 2.5\" drives", short: "2 × 2.5\"", dims: [149.7, 100, 15, 2, 10], note: "Up to 15 mm thick, side by side." },
+  ] },
+  { id: "patch", title: "Panels", items: [
+    { k: "keystone", name: "Keystone patch panel", short: "Keystone panel", note: "Keystone jacks (4, 6 or 8), a brick caddy and the controller behind." },
+    { k: "brush", name: "Brush panel", short: "Brush panel", note: "Cables pass through printed fingers that close round them." },
+    { k: "fan", name: "Fan panel", short: "Fan panel", note: "Two 80 mm fans (2U), or one 92 / 120 mm fan (3U), behind guards." },
+    { k: "open-shelf", name: "Open shelf", short: "Open shelf", note: "A lipped, vented tray behind an open frame: for anything." },
+    { k: "drawer", name: "Drawer", short: "Drawer", note: "A box that slides on the rails, 1 to 3U." },
+    { k: "blank", name: "Blank (vented)", short: "Blank", note: "A vented filler plate." },
+    { k: "empty", name: "Empty U", short: "Empty", note: "Leave the U free." },
+  ] },
+  { id: "custom", title: "Custom", items: [
+    { k: "custom", name: "Custom size", short: "Custom", note: "Any box: set its width, depth and height under Faceplates." },
+  ] },
+];
+const ITEMS = Object.fromEntries(CATALOGUE.flatMap((c) => c.items.map((it) => [it.k, { ...it, cat: c.id }])));
+const byKey = (f) => Object.fromEntries(Object.values(ITEMS).map((it) => [it.k, f(it)]));
+const DEVICES = byKey((it) => it.name), SHORT = byKey((it) => it.short), NOTE = byKey((it) => it.note);
+const DEV = Object.fromEntries(Object.values(ITEMS).filter((it) => it.dims).map((it) => [it.k, it.dims]));
+const REAR_EXHAUST = Object.keys(ITEMS).filter((k) => ITEMS[k].cat === "mini");   // mini PCs: they blow out the back and have a power brick
+const PANELS = ["blank", "empty", "keystone", "brush", "fan", "open-shelf", "drawer"];
 const U = 44.45;
+const fanU = (s) => Math.ceil((s + 4) / U);
 
 const SCHEMA = [
   { group: "Setup", open: true },
@@ -25,7 +69,7 @@ const SCHEMA = [
     "prusa-mk4": "Prusa MK4 (250 × 210 mm)", bambu: "Bambu Lab A1 / P1S / X1 (256 mm)", custom: "Custom bed" } },
   { key: "custom_bed", label: "Bed x, y, z (mm)", type: "vec3", def: [210, 210, 205], names: ["x", "y", "z"], when: (s) => s.printer === "custom" },
   { key: "standard", label: "Rack width", type: "seg", def: "narrow", options: { narrow: "Narrow", "10inch": "EIA 10-inch", custom: "Custom" },
-    help: (s) => s.standard === "narrow" ? "192 mm opening: HP, Lenovo and Dell mini PCs, NUCs, a Pi, an 8-port switch. Prints on any bed from 210 mm."
+    help: (s) => s.standard === "narrow" ? "192 mm opening: every device in the catalogue (mini PCs, Pis, switches, drives). Prints on any bed from 210 mm."
       : s.standard === "10inch" ? "222 mm opening, standard 10-inch rack holes: fits 10-inch rack gear. Needs a 256 mm bed."
       : "Any opening: the site warns if the faceplates no longer fit your bed." },
   { key: "custom_w", label: "Opening between the posts (mm)", type: "number", def: 192, min: 160, max: 260, step: 1, when: (s) => s.standard === "custom" },
@@ -90,18 +134,20 @@ const innerW = () => state.standard === "10inch" ? 222.25 : state.standard === "
 const dims = (k) => k === "custom" ? state.custom_device : DEV[k];
 const isDevice = (k) => !PANELS.includes(k);
 const isWide = (k) => isDevice(k) && dims(k)[0] >= innerW() - 20;
-const span = (r) => isDevice(r[0][0]) ? Math.max(1, Math.ceil((dims(r[0][0])[2] + 9) / U)) : 1;
+const span = (r) => { const [k, a] = r[0];
+  return isDevice(k) ? Math.max(1, Math.ceil((dims(k)[2] + 9) / U)) : k === "fan" ? fanU(a || 80) : ["open-shelf", "drawer"].includes(k) ? a || 1 : 1; };
+const isNet = (k) => ITEMS[k]?.cat === "network";
 const maxBricks = () => Math.floor((innerW() - 6.4) / 50.4);
 const usedU = () => state.rows.reduce((a, r) => a + span(r), 0);
 const rowAt = (i) => state.rows.slice(0, i).reduce((a, r) => a + span(r), 0);
 const hasCradle = () => state.rows.some((r) => ["shelf", "caddy"].includes(r[1][0]) && r[1][2]);
-const backDefault = (k) => state.rear === "open" ? ["open"] : ["sg108e", "keystone"].includes(k) ? ["slots"] : ["vent"];   // cords leave where the bricks are
+const backDefault = (k) => state.rear === "open" ? ["open"] : isNet(k) || ["keystone", "brush"].includes(k) ? ["slots"] : ["vent"];   // cords leave where the bricks are
 // The engineer's defaults for a dropped item: the middle that carries it and a back that lets it breathe.
 function defaultRow(k, keepBack) {
-  const front = k === "keystone" ? ["keystone", 8] : isDevice(k) ? [k, ""] : [k];
-  const middle = k === "keystone" ? ["caddy", Math.min(3, maxBricks()), !hasCradle()]
-    : !isDevice(k) ? ["none"] : isWide(k) ? ["rails"] : ["shelf", k === "sg108e", false];
-  if (k === "sg108e" && !hasCradle() && !state.rows.some((r) => r[0][0] === "keystone")) middle[2] = true;
+  const front = k === "keystone" ? ["keystone", 8] : k === "fan" ? ["fan", 80] : ["open-shelf", "drawer"].includes(k) ? [k, 1] : isDevice(k) ? [k, ""] : [k];
+  const middle = k === "keystone" ? ["caddy", Math.min(3, maxBricks()), !hasCradle()] : k === "open-shelf" ? ["tray", true] : k === "drawer" ? ["drawer"]
+    : !isDevice(k) ? ["none"] : isWide(k) ? ["rails"] : ["shelf", isNet(k), false];
+  if (isNet(k) && !hasCradle() && !state.rows.some((r) => r[0][0] === "keystone")) middle[2] = true;
   const back = keepBack && !(REAR_EXHAUST.includes(k) && keepBack[0] === "solid") && keepBack[0] !== "switch" ? keepBack : backDefault(k);
   return [front, middle, back];
 }
@@ -128,7 +174,8 @@ const hostname = (t) => String(t ?? "").replace(/[^A-Za-z0-9._-]/g, "").slice(0,
 fromLayout([["hp-mini"], ["hp-mini"], ["hp-mini"], ["hp-mini"], ["sg108e"], ["keystone"]]);   // the reference build
 
 // A shared link is untrusted input: take only known keys, each checked against its type.
-const ZONES = [["keystone", "blank", "empty", ...Object.keys(DEV), "custom"], ["rails", "shelf", "caddy", "tray", "none"], ["vent", "slots", "solid", "switch", "open"]];
+const ZONES = [Object.keys(ITEMS), ["rails", "shelf", "caddy", "tray", "drawer", "none"], ["vent", "slots", "solid", "switch", "open"]];
+const oneOf = (v, list, def) => list.includes(Number(v)) ? Number(v) : def;
 function loadLink(raw) {
   if (typeof raw !== "object" || raw === null) return;
   for (const s of SCHEMA) {
@@ -144,8 +191,10 @@ function loadLink(raw) {
   if (Array.isArray(raw.rows)) {
     state.rows = raw.rows.filter((r) => Array.isArray(r) && r.length === 3 && [0, 1, 2].every((z) => Array.isArray(r[z]) && ZONES[z].includes(r[z][0]))).slice(0, 24)
       .map(([f, m, b]) => [
-        f[0] === "keystone" ? ["keystone", [4, 6, 8].includes(Number(f[1])) ? Number(f[1]) : 8] : isDevice(f[0]) ? [f[0], hostname(f[1])] : [f[0]],
-        m[0] === "caddy" ? ["caddy", Math.max(0, Math.min(4, Math.round(Number(m[1]) || 0))), m[2] === true] : m[0] === "shelf" ? ["shelf", m[1] === true, m[2] === true] : [m[0]],
+        f[0] === "keystone" ? ["keystone", oneOf(f[1], [4, 6, 8], 8)] : f[0] === "fan" ? ["fan", oneOf(f[1], [80, 92, 120], 80)]
+          : ["open-shelf", "drawer"].includes(f[0]) ? [f[0], oneOf(f[1], [1, 2, 3], 1)] : isDevice(f[0]) ? [f[0], hostname(f[1])] : [f[0]],
+        m[0] === "caddy" ? ["caddy", Math.max(0, Math.min(4, Math.round(Number(m[1]) || 0))), m[2] === true] : m[0] === "shelf" ? ["shelf", m[1] === true, m[2] === true]
+          : m[0] === "tray" ? ["tray", m[1] === true] : [m[0]],
         [b[0]]]);
   } else if (Array.isArray(raw.layout)) fromLayout(raw.layout);
 }
@@ -192,6 +241,7 @@ function validate() {
       const d = dims(k);
       if (d[1] > room) add("error", i, 0, `${name} is ${d[1]} mm deep: this rack fits about ${room} mm. Raise the depth.`);
       if (d[0] + 2 >= innerW()) add("error", i, 0, `${name} (${d[0]} mm) is too wide for the ${innerW()} mm opening.`);
+      else if (state.led_strip && d[0] > innerW() - 12) add("error", i, 0, `${name} (${d[0]} mm) leaves no room for the status strip beside it: the ${innerW()} mm opening fits ${innerW() - 12} mm with the strip.`, () => { state.led_strip = false; });
       if (isWide(k) && m[0] !== "rails") add("error", i, 1, `${name} is wide: it sits on rails.`, () => { r[1] = ["rails"]; });
       if (!isWide(k) && m[0] !== "shelf") add("error", i, 1, `${name} is narrow: it sits on a shelf.`, () => { r[1] = ["shelf", false, false]; });
       if (REAR_EXHAUST.includes(k) && b[0] === "solid") add("error", i, 2, `${name} blows air out the back: a solid cover traps it.`, () => { r[2] = ["vent"]; });
@@ -199,6 +249,9 @@ function validate() {
       if (b[0] === "switch") add("error", i, 2, `The switch tray at the back runs into ${name}.`, () => { r[2] = backDefault(k); });
     } else {
       if (["rails", "shelf"].includes(m[0])) add("error", i, 1, `${m[0] === "rails" ? "Rails" : "A shelf"} without a device in front.`, () => { r[1] = ["none"]; });
+      if (k === "drawer" && m[0] !== "drawer") add("error", i, 1, "The drawer slides on its own rails: the middle is the drawer box.", () => { r[1] = ["drawer"]; });
+      if (k !== "drawer" && m[0] === "drawer") add("error", i, 1, "A drawer box needs its drawer front.", () => { r[1] = ["none"]; });
+      if (k === "open-shelf" && m[0] !== "tray") add("warn", i, 1, "The open shelf has nothing to stand on: give it a tray.", () => { r[1] = ["tray", true]; });
       if (b[0] === "switch" && m[0] !== "none") add("error", i, 2, "The switch tray at the back needs the middle of this U free.", () => { r[1] = ["none"]; });
     }
     if (m[0] === "caddy" && m[1] > maxBricks()) add("error", i, 1, `${m[1]} bricks don't fit this width: ${maxBricks()} at most.`, () => { m[1] = maxBricks(); });
@@ -211,7 +264,7 @@ function validate() {
       host >= 0 ? () => { state.rows[host][1][2] = true; } : undefined);
     if (cradles > 1) add("warn", null, null, `${cradles} controller cradles: one is enough.`);
   }
-  const pcs = state.rows.filter((r) => ["hp-mini", "lenovo-tiny", "dell-micro"].includes(r[0][0])).length;
+  const pcs = state.rows.filter((r) => REAR_EXHAUST.includes(r[0][0])).length;
   const places = state.rows.reduce((a, r) => a + (r[1][0] === "caddy" ? r[1][1] : r[1][0] === "shelf" && r[1][1] ? 1 : 0), 0);
   if (pcs > places) add("warn", null, null, `${pcs} mini PCs, ${places} brick place${places === 1 ? "" : "s"}: ${pcs - places} power brick${pcs - places > 1 ? "s stay" : " stays"} outside the rack.`);
   return out;
@@ -346,7 +399,7 @@ function seg(label, opts, v, id, onPick) {
 let selected = null;   // row index, kept out of the saved state
 
 const ZONE_NAMES = ["front", "middle", "back"];
-function hasTag(k) { return state.nameplates && isDevice(k) && !["sg108e", "pi", "nuc"].includes(k) && span([[k]]) === 1; }
+function hasTag(k) { return state.nameplates && isWide(k) && span([[k]]) === 1; }   // bz_tag: wide 1U devices only
 function tagName(i) {
   const r = state.rows[i];
   if (!r || !hasTag(r[0][0])) return "";
@@ -360,13 +413,18 @@ function cellText(r, z, i) {
     if (f[0] === "keystone") return [SHORT.keystone, `${f[1]} ports${f[1] === 8 ? " (4 + 4)" : ""}`];
     if (f[0] === "empty") return ["Empty U", "drop a device here"];
     if (f[0] === "blank") return ["Blank", "vented plate"];
+    if (f[0] === "brush") return ["Brush panel", "cable pass-through"];
+    if (f[0] === "fan") return ["Fan panel", `${f[1] === 80 ? "2 × " : ""}${f[1]} mm`];
+    if (f[0] === "open-shelf") return ["Open shelf", `${f[1]}U`];
+    if (f[0] === "drawer") return ["Drawer", `${f[1]}U`];
     return [SHORT[f[0]], tagName(i) || `${dims(f[0])[1]} mm deep`];
   }
   if (z === 1) {
     if (m[0] === "rails") return ["Rails", "under the device"];
     if (m[0] === "shelf") return ["Shelf", [m[1] && "brick bay", m[2] && "controller"].filter(Boolean).join(" + ") || "plain"];
     if (m[0] === "caddy") return ["Brick caddy", `${m[1]} brick${m[1] === 1 ? "" : "s"}${m[2] ? " + controller" : ""}`];
-    if (m[0] === "tray") return ["Cable tray", "vented"];
+    if (m[0] === "tray") return m[1] ? ["Shelf tray", "lipped"] : ["Cable tray", "vented"];
+    if (m[0] === "drawer") return ["Drawer box", "on the rails"];
     return ["Nothing", ""];
   }
   return { vent: ["Vented", "cover"], slots: ["Cable slots", "cover"], solid: ["Solid", "cover"], switch: ["Switch tray", "ports out the back"], open: ["Open", "no cover"] }[b[0]];
@@ -481,7 +539,7 @@ function renderInspector() {
     const mine = issues.filter((x) => x.i === i);
     if (mine.length) parts.push(issueList(mine));
     const front = el("div", { className: "fields" });
-    const sel = el("select", { id: "ins-front" }, ...Object.entries(DEVICES).map(([key, t]) => el("option", { value: key, selected: key === f[0] }, t)));
+    const sel = el("select", { id: "ins-front" }, ...CATALOGUE.map((c) => el("optgroup", { label: c.title }, ...c.items.map((it) => el("option", { value: it.k, selected: it.k === f[0] }, it.name)))));
     sel.addEventListener("change", () => { state.rows[i] = sel.value === "empty" ? [["empty"], ["none"], b] : defaultRow(sel.value, b); changed(true); });
     front.append(el("label", { className: "field", htmlFor: "ins-front" }, el("span", {}, "Faceplate"), sel));
     if (hasTag(f[0])) {
@@ -490,14 +548,17 @@ function renderInspector() {
       front.append(el("label", { className: "field", htmlFor: "ins-host" }, el("span", {}, "Hostname on the name tag"), h));
     }
     if (f[0] === "keystone") front.append(el("div", { className: "field" }, el("span", {}, "Ports"), seg("Ports", [[4, "4"], [6, "6"], [8, "8 (4 + 4)"]], f[1], "ins-ports", (v) => { f[1] = Number(v); changed(true); })));
+    if (f[0] === "fan") front.append(el("div", { className: "field" }, el("span", {}, "Fans"), seg("Fans", [[80, "2 × 80 mm (2U)"], [92, "92 mm (3U)"], [120, "120 mm (3U)"]], f[1], "ins-fan", (v) => { f[1] = Number(v); changed(true); })));
+    if (["open-shelf", "drawer"].includes(f[0])) front.append(el("div", { className: "field" }, el("span", {}, "Height"), seg("Height", [[1, "1U"], [2, "2U"], [3, "3U"]], f[1], "ins-units", (v) => { f[1] = Number(v); changed(true); })));
     parts.push(section("Front", "faceplate", front));
     const mid = el("div", { className: "fields" });
-    const options = isDevice(f[0]) ? (isWide(f[0]) ? [["rails", "Rails"]] : [["shelf", "Shelf"]]) : [["none", "Nothing"], ["caddy", "Brick caddy"], ["tray", "Cable tray"]];
-    mid.append(seg("Middle", options, m[0], "ins-mid", (v) => { r[1] = v === "caddy" ? ["caddy", Math.min(3, maxBricks()), !hasCradle()] : v === "shelf" ? ["shelf", false, false] : [v]; changed(true); }));
+    const options = isDevice(f[0]) ? (isWide(f[0]) ? [["rails", "Rails"]] : [["shelf", "Shelf"]]) : f[0] === "drawer" ? [["drawer", "Drawer box"]] : [["none", "Nothing"], ["caddy", "Brick caddy"], ["tray", "Tray"]];
+    mid.append(seg("Middle", options, m[0], "ins-mid", (v) => { r[1] = v === "caddy" ? ["caddy", Math.min(3, maxBricks()), !hasCradle()] : v === "shelf" ? ["shelf", false, false] : v === "tray" ? ["tray", f[0] === "open-shelf"] : [v]; changed(true); }));
+    if (m[0] === "tray") mid.append(toggle("ins-lip", "Lips front and back (a shelf)", m[1], (v) => { m[1] = v; }));
     if (m[0] === "caddy") mid.append(el("div", { className: "field" }, el("span", {}, "Power bricks"), seg("Power bricks", Array.from({ length: maxBricks() + 1 }, (_, j) => [j, String(j)]), m[1], "ins-bricks", (v) => { m[1] = Number(v); changed(true); })));
     if (m[0] === "shelf") mid.append(toggle("ins-bay", "Power brick bay behind the device", m[1], (v) => { m[1] = v; }));
     if (["shelf", "caddy"].includes(m[0])) mid.append(toggle("ins-cradle", "Status light controller cradle", m[2], (v) => { m[2] = v; }));
-    mid.append(el("small", { className: "meta" }, isDevice(f[0]) ? (isWide(f[0]) ? `The ${SHORT[f[0]]} sits on the rails.` : "The shelf can carry a power brick behind the device and the controller.") : "Behind a panel: power bricks and the controller, or cables."));
+    mid.append(el("small", { className: "meta" }, isDevice(f[0]) ? (isWide(f[0]) ? `The ${SHORT[f[0]]} sits on the rails.` : "The shelf can carry a power brick behind the device and the controller.") : f[0] === "drawer" ? "The drawer box slides on plain rails." : "Behind a panel: power bricks and the controller, cables, or a shelf."));
     parts.push(section("Middle", "on the rail pair", mid));
     const back = el("div", { className: "fields" });
     back.append(seg("Back", [["vent", "Vented"], ["slots", "Slots"], ["solid", "Solid"], ["switch", "Switch"], ["open", "Open"]], b[0], "ins-backz", (v) => { r[2] = [v]; changed(true); }));
@@ -531,24 +592,19 @@ function issueList(list) {
 }
 
 // ---- the catalogue: a drawer beside the grid, cards to click or drag onto a U ---------------
-const CATEGORIES = [
-  ["mini", "Mini PCs", ["hp-mini", "lenovo-tiny", "dell-micro", "nuc"]],
-  ["sbc", "Single-board computers", ["pi"]],
-  ["network", "Switches", ["sg108e"]],
-  ["patch", "Patch panels", ["keystone"]],
-  ["panels", "Blanks and gaps", ["blank", "empty"]],
-  ["custom", "Custom", ["custom"]],
-];
-const NOTE = { "hp-mini": "EliteDesk / ProDesk G3 to G9 Mini. Open bezel, light bar, name tag.", "lenovo-tiny": "ThinkCentre M7x0q / M9x0q. Open bezel, light bar, name tag.",
-  "dell-micro": "OptiPlex Micro. Open bezel, light bar, name tag.", nuc: "Intel / ASUS NUC on a drop-in shelf.", pi: "Raspberry Pi 4 / 5 in its case, on a shelf.",
-  custom: "Any box: set its width, depth and height under Faceplates.", sg108e: "TP-Link TL-SG108E on a shelf, a power brick behind it.",
-  keystone: "Keystone jacks (4, 6 or 8), a brick caddy and the controller behind.", blank: "A vented filler plate.", empty: "Leave the U free." };
+const CATEGORIES = CATALOGUE.map((c) => [c.id, c.title, c.items.map((it) => it.k)]);
 let pickerCat = "all";
-function deviceIcon(k) {   // a small front view: the plate, its window or jacks, its height in U
-  const n = span([[k]]), h = 12 * n + 4;
+function deviceIcon(k) {   // a small front view: the plate, its window(s), jacks, fans or slot, its height in U
+  const front = defaultRow(k)[0], n = span([front]), h = 12 * n + 4, d = DEV[k];
+  const units = d ? Array.from({ length: d[3] || 1 }, (_, j) => { const w = 44 * d[0] / 180, g = d[3] ? 44 * d[4] / 180 : 0, uw = (w - (d[3] - 1 || 0) * g) / (d[3] || 1);
+    return `<rect x="${(30 - w / 2 + j * (uw + g)).toFixed(1)}" y="4" width="${uw.toFixed(1)}" height="${h - 8}" rx="1.5"/>`; }).join("") : "";
   const inner = k === "keystone" ? [0, 1, 2, 3, 5, 6, 7, 8].map((i) => `<rect x="${9 + i * 5.2}" y="5" width="4" height="6" rx="0.6"/>`).join("")
     : k === "blank" ? Array.from({ length: 9 }, (_, i) => `<circle cx="${12 + i * 5}" cy="${h / 2}" r="1.3"/>`).join("")
-    : k === "empty" ? "" : `<rect x="8" y="4" width="${k === "pi" ? 22 : k === "sg108e" ? 34 : 44}" height="${h - 8}" rx="1.5"/>`;
+    : k === "brush" ? `<rect x="12" y="${h / 2 - 3}" width="36" height="6" rx="1"/>`
+    : k === "fan" ? [20, 40].map((x) => `<circle cx="${x}" cy="${h / 2}" r="${h / 2 - 4}"/>`).join("")
+    : k === "drawer" ? `<rect x="22" y="5" width="16" height="3" rx="1.5"/>`
+    : k === "open-shelf" ? `<rect x="7" y="4" width="46" height="${h - 8}" rx="1.5"/>`
+    : k === "empty" ? "" : units || `<rect x="8" y="4" width="44" height="${h - 8}" rx="1.5"/>`;
   return `<svg viewBox="0 0 60 ${h}" width="60" height="${h}" aria-hidden="true"><rect x="1" y="1" width="58" height="${h - 2}" rx="3" class="plate${k === "empty" ? " ghost" : ""}"/><g class="cut">${inner}</g></svg>`;
 }
 function addDevice(k) {
@@ -568,12 +624,13 @@ function renderPicker() {
   const grid = $("picker-grid");
   grid.innerHTML = "";
   for (const [, title, keys] of CATEGORIES.filter(([c]) => pickerCat === "all" || c === pickerCat)) {
-    const match = keys.filter((k) => !q || `${DEVICES[k]} ${NOTE[k]} ${title}`.toLowerCase().includes(q));
+    const match = keys.filter((k) => !q || `${DEVICES[k]} ${SHORT[k]} ${NOTE[k]} ${title}`.toLowerCase().includes(q));
     if (!match.length) continue;
     grid.append(el("h3", {}, title), el("div", { className: "cards" }, ...match.map((k) => {
       const icon = el("span", { className: "icon" }); icon.innerHTML = deviceIcon(k);
+      const size = DEV[k] ? ` ${DEV[k][0]} × ${DEV[k][1]} × ${DEV[k][2]} mm.` : "";
       const b = el("button", { type: "button", className: "card", id: `add-${k}`, draggable: true, title: "Click to add, or drag onto a U" }, icon,
-        el("span", { className: "txt" }, el("strong", {}, DEVICES[k]), el("span", {}, NOTE[k])), el("span", { className: "u-tag" }, `${span([[k]])}U`));
+        el("span", { className: "txt" }, el("strong", {}, DEVICES[k]), el("span", {}, NOTE[k] + size)), el("span", { className: "u-tag" }, `${span([defaultRow(k)[0]])}U`));
       b.addEventListener("click", () => addDevice(k));
       dragSource(b, { kind: "device", k });
       return b;
@@ -823,6 +880,10 @@ function partsList() {
   state.rows.forEach((r, i) => {
     const [f, m] = r, k = f[0];
     if (k === "keystone") { push(`Keystone patch panel, ${f[1]} ports`, 1, { part: "keystone-panel", keystone_ports: f[1] }); if (state.led_strip) push("Light bar", 1, { part: "light-bar" }); }
+    else if (k === "brush") push("Brush panel (cable pass-through)", 1, { part: "brush-panel" });
+    else if (k === "fan") for (let p = 0; p < span(r); p++) push(`Fan panel, ${f[1]} mm: U ${p + 1} of ${span(r)}`, 1, { part: "fan-panel", size: f[1], piece: p });
+    else if (k === "open-shelf") for (let p = 0; p < span(r); p++) push(`Open shelf front, ${f[1]}U${span(r) > 1 ? `: U ${p + 1} of ${span(r)}` : ""}`, 1, { part: "shelf-front", units: f[1], piece: p });
+    else if (k === "drawer") push(`Drawer, ${f[1]}U (front and box, print front down)`, 1, { part: "drawer", units: f[1] });
     else if (k === "blank" || (k === "empty" && state.fill_blanks)) push(i === topBlank ? "Blank, 1U with logo (print face up)" : "Blank, 1U", 1, { part: "blank", logo: i === topBlank });
     else if (isDevice(k)) {
       for (let p = 0; p < span(r); p++) push(`${DEVICES[k]}: faceplate${span(r) > 1 ? `, U ${p + 1} of ${span(r)}` : ""}`, 1, { part: "device-front", device: k, piece: p });
@@ -831,9 +892,11 @@ function partsList() {
     }
     if (m[0] === "rails") rails(`${DEVICES[k]}: rail`, k);
     if (m[0] === "shelf") { rails(`${DEVICES[k]}: shelf rail`, k); push(`${DEVICES[k]}: shelf${m[1] ? " with brick bay" : ""}${m[2] ? " and controller cradle" : ""}`, 1, { part: "device-shelf", device: k, bay: !!m[1], cradle: !!m[2] }); }
+    if (["brush", "fan", "open-shelf"].includes(k) && state.led_strip) push("Light bar", span(r), { part: "light-bar" });
     if (m[0] === "caddy" || m[0] === "tray") rails("Tray rail", "keystone");
+    if (m[0] === "drawer") rails("Drawer rail (plain)", "");
     if (m[0] === "caddy") push(`Brick caddy, ${m[1]} brick${m[1] === 1 ? "" : "s"}${m[2] ? " + controller cradle" : ""}`, 1, { part: "brick-caddy", bricks: m[1], cradle: !!m[2] });
-    if (m[0] === "tray") push("Cable tray", 1, { part: "cable-tray" });
+    if (m[0] === "tray") push(m[1] ? "Shelf tray (lipped)" : "Cable tray", 1, { part: "cable-tray", tray_lip: !!m[1] });
   });
   const { kit, tie } = frameRails();
   for (let j = 0; j < kit.length; j++) rails("Frame rail (ties the post joint)", "");
@@ -853,7 +916,7 @@ function partsList() {
 }
 const FILAMENT = {
   frame: ["post", "cross-beam", "side-beam", "cap", "strip-carrier"],
-  panel: ["device-front", "blank", "keystone-panel", "rear-cover", "side-panel", "top-plate", "base-plate", "switch-tray", "hp-front", "foot"],
+  panel: ["device-front", "blank", "keystone-panel", "brush-panel", "fan-panel", "shelf-front", "drawer", "rear-cover", "side-panel", "top-plate", "base-plate", "switch-tray", "hp-front", "foot"],
   insert: ["light-bar", "name-tag"],
 };
 function filament(p) { return Object.keys(FILAMENT).find((f) => FILAMENT[f].includes(p.params.part)) || "any"; }

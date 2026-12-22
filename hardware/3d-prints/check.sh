@@ -77,6 +77,13 @@ cassette-front-10inch-hex|-D 'part="cassette"' -D 'nut_shape="hex"' -D 'standard
 cassette-back-10inch-hex|-D 'part="cassette"' -D 'back=true' -D 'piece=1' -D 'nut_shape="hex"' -D 'standard="10inch"' -D 'printer="custom"' -D 'custom_bed=[256,256,256]'
 fit-test-10inch-hex|-D 'part="fit-test"' -D 'nut_shape="hex"' -D 'standard="10inch"' -D 'printer="custom"' -D 'custom_bed=[256,256,256]'
 name-tag|-D 'part="name-tag"' -D 'name="node-01"'
+brush-panel|-D 'part="brush-panel"'
+fan-panel-80|-D 'part="fan-panel"' -D piece=1
+fan-panel-92|-D 'part="fan-panel"' -D size=92
+shelf-front-2u|-D 'part="shelf-front"' -D units=2 -D piece=1
+shelf-tray-lip|-D 'part="cable-tray"' -D tray_lip=true
+drawer-2u|-D 'part="drawer"' -D units=2
+shelf-pi-x2|-D 'part="device-shelf"' -D 'device="pi-x2"' -D 'cradle=true'
 EOF
   scad -D 'part="post"' -o "$OUT/bom.stl" rack-frame.scad 2>&1 | grep BOM || true
 fi
@@ -93,6 +100,11 @@ six='layout=[["hp-mini"],["hp-mini"],["hp-mini"],["hp-mini"],["sg108e"],["keysto
 slots6='slots=[[["hp-mini","node-01"],["rails"],["vent"]],[["hp-mini","node-02"],["rails"],["vent"]],[["hp-mini","node-03"],["rails"],["vent"]],[["hp-mini","node-04"],["rails"],["vent"]],[["sg108e"],["shelf",true,false],["slots"]],[["keystone",8],["caddy",3,true],["slots"]]]'   # the same build, per U
 for c in frame screws bricks devices parts joints; do check "6U slots $c" -D 'rack_u=6' -D "$slots6" -D "check=\"$c\""; done
 check "2U device over a splice" -D 'rack_u=6' -D 'led_strip=false' -D 'layout=[["blank",2],["dell-micro"]]' -D 'check="devices"'
+# the catalogue: a device of each category and every front panel, in two racks
+cat1='slots=[[["drawer",1],["drawer"],["vent"]],[["fan",80],["none"],["vent"]],[["brush"],["none"],["slots"]],[["open-shelf",1],["tray",true],["vent"]],[["pi-x2"],["shelf",false,true],["vent"]],[["lite8-poe"],["shelf",true,false],["slots"]],[["hdd-35"],["shelf",false,false],["vent"]],[["nuc-slim"],["shelf",false,false],["vent"]]]'
+cat2='slots=[[["minisforum-um"],["shelf",false,false],["vent"]],[["zimaboard"],["shelf",false,false],["vent"]],[["ssd-25-x2"],["shelf",false,false],["vent"]],[["hex"],["shelf",false,true],["slots"]],[["fan",92],["none"],["vent"]],[["drawer",2],["drawer"],["vent"]],[["open-shelf",2],["tray",true],["vent"]]]'
+for c in frame screws devices bricks; do check "catalogue 1 $c" -D 'rack_u=10' -D "$cat1" -D "check=\"$c\""; done
+for c in frame screws devices bricks; do check "catalogue 2 $c" -D 'rack_u=12' -D "$cat2" -D "check=\"$c\""; done
 for c in frame screws bricks devices parts joints; do check "6U build $c" -D 'rack_u=6' -D "$six" -D 'switch_tray=false' -D 'rear="cover"' -D "check=\"$c\""; done
 for c in joints parts; do check "hex $c" -D 'nut_shape="hex"' -D "check=\"$c\""; done
 for c in frame screws bricks devices parts joints; do check "6U build hex $c" -D 'nut_shape="hex"' -D 'rack_u=6' -D "$six" -D 'switch_tray=false' -D 'rear="cover"' -D "check=\"$c\""; done

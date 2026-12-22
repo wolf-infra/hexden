@@ -1,7 +1,8 @@
 # Printable Mini Rack
 
-A parametric, 3D-printable rack for mini PCs (HP / Lenovo / Dell minis, NUCs), an 8-port switch
-and a keystone patch panel, sized for ordinary 210 mm beds. Steel M6 hardware, flush frame
+A parametric, 3D-printable rack for mini PCs (HP / Lenovo / Dell minis, NUCs, Beelink, Minisforum,
+GMKtec), Raspberry Pis and other boards, small switches and routers, drives, and keystone, brush,
+fan, shelf and drawer panels, sized for ordinary 210 mm beds. Steel M6 hardware, flush frame
 joints, magnetic side panels, and an optional status light strip.
 
 - **Configure it in the browser:** pick your printer and devices, preview the rack in 3D and

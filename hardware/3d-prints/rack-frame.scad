@@ -8,7 +8,8 @@
 //   side-panel    2 per piece (side = magnet|bolt; none = open frame)
 //   device-front  1 per device and U (device=..., piece=0.. for 2U devices)
 //   rail          2 per device + 2 pairs in the frame kit (right=true for the right; device= sets its stop)
-//   device-shelf  1 per narrow device (NUC, Pi, custom)
+//   device-shelf  1 per narrow device (NUC, Pi, switch, custom)
+//   brush-panel, fan-panel (size, piece), shelf-front (units, piece) + cable-tray (tray_lip), drawer (units)
 //   blank         1U (every plate is 1U)               switch-tray, rear-cover (slot), filter-retainer, foot
 //   cassette      4 front + 4 back per post piece (piece, back): the nuts ride inside the posts
 //   light-bar     1 per bezel faceplate (white)          name-tag  1 per bezel faceplate (white, name=...)
@@ -18,7 +19,7 @@
 //   openscad rack-frame.scad      # coloured preview of the whole rack
 include <rack-lib.scad>
 
-part = "assembly"; // [assembly, preview-frame, preview-plates, preview-sides, preview-rear, preview-fronts, preview-inserts, preview-rails, preview-devices, preview-hardware, post, cross-beam, side-beam, top-plate, base-plate, side-panel, device-front, rail, device-shelf, strip-carrier, hp-front, blank, switch-tray, rear-cover, filter-retainer, foot, cassette, light-bar, name-tag, keystone-panel, brick-caddy, cable-clip, fit-test]
+part = "assembly"; // [assembly, preview-frame, preview-plates, preview-sides, preview-rear, preview-fronts, preview-inserts, preview-rails, preview-devices, preview-hardware, post, cross-beam, side-beam, top-plate, base-plate, side-panel, device-front, rail, device-shelf, brush-panel, fan-panel, shelf-front, drawer, cable-tray, strip-carrier, hp-front, blank, switch-tray, rear-cover, filter-retainer, foot, cassette, light-bar, name-tag, keystone-panel, brick-caddy, cable-clip, fit-test]
 device = "hp-mini"; // device-front / rail / device-shelf: which device ("" = a frame-kit rail)
 piece = 0;         // post / side-panel / cassette: which piece, 0 = bottom; device-front: which U
 right = false;     // post, hp-ledge: right-hand version (mirrored)
@@ -35,6 +36,9 @@ bay = false;       // device-shelf: with a brick bay behind the device
 solid = false;     // rear-cover: no vents
 tie = false;       // rail: a tie only (web and end plates; frame rail behind a taller device)
 show_sides = true; // assembly: show the side panels
+size = 80;         // fan-panel: fan size (80, 92, 120)
+units = 1;         // shelf-front / drawer: height in U
+tray_lip = false;  // cable-tray: lips front and back (the open shelf's floor)
 
 colors = pick("classic", "graphite", "studio"); // [classic, inverse, stealth, graphite, studio] preview colours
 cream = colors == "classic" ? "#F3F1EC" : colors == "inverse" ? "#2E3135" : colors == "graphite" ? "#5A5E65" : colors == "studio" ? "#F3F1EC" : "#26282B";
@@ -53,7 +57,11 @@ else if (part == "side-panel") side_panel(segs[piece], piece);
 else if (part == "device-front") rotate([90, 0, 0]) device_front(device, piece);   // face down
 else if (part == "rail" && tie)   // a tie: the frame rail behind a taller device, web and end plates only
   m(right) translate([0, 0, -web_x]) rotate([0, -90, 0]) translate([0, -rail_y0, -z0]) rail(0, pc_lift, tie = true);
-else if (part == "cable-tray") translate([0, -rail_y0, 0]) tray_floor();   // on keystone rails (device="keystone")
+else if (part == "cable-tray") translate([0, -rail_y0, 0]) { if (tray_lip) lip_tray(); else tray_floor(); }   // on keystone rails (device="keystone")
+else if (part == "brush-panel") rotate([90, 0, 0]) brush_panel();                                // face down
+else if (part == "fan-panel") rotate([90, 0, 0]) split_u(fan_u(size), piece) fan_panel(size);   // face down, piece = which U
+else if (part == "shelf-front") rotate([90, 0, 0]) split_u(units, piece) shelf_front(units);
+else if (part == "drawer") rotate([90, 0, 0]) drawer(units);                                    // front down, box up
 else if (part == "rail" && device == "keystone")   // shelf rails with tray pins: brick caddy, cable tray
   m(right) translate([0, 0, -web_x]) rotate([0, -90, 0]) translate([0, -rail_y0, -z0]) rail(0, pc_lift, undef, true);
 else if (part == "rail") let(d = device == "" ? undef : device(device))   // printed lying on the web's flat outer face
