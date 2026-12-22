@@ -129,6 +129,9 @@ if grep -q 'top level object is empty' "$OUT/control.log" || python3 overlap-rep
 # a flipped 10-inch cassette must hit the key ribs
 scad "${ten[@]}" -D 'check="cassette-flipped"' -o "$OUT/control.stl" fit-check.scad >"$OUT/control.log" 2>&1 || true
 if grep -q 'top level object is empty' "$OUT/control.log" || python3 overlap-report.py "$OUT/control.stl" >/dev/null; then fail "flipped 10-inch cassette not caught by the key"; fi
+# a too-wide device says "too wide" first, not the strip carrier beside it
+scad -D 'custom_device=[200,100,25]' -D 'slots=[[["custom"],["rails"],["vent"]]]' -D 'rack_u=2' -o "$OUT/x.stl" fit-check.scad >"$OUT/control.log" 2>&1 || true
+grep -m1 'Assertion' "$OUT/control.log" | grep -q 'too wide' || { cat "$OUT/control.log"; fail "a too-wide device must be reported as too wide first"; }
 if scad --hardwarnings -D 'bed=[180,180,180]' -D 'part="hp-front"' -o "$OUT/x.stl" rack-frame.scad >/dev/null 2>&1; then fail "a 180 mm bed was not rejected"; fi
 echo "ok: control"
 rm -f "$OUT"/{check,side,x,bom,control}.stl "$OUT"/*.log

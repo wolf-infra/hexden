@@ -735,7 +735,7 @@ function win_w(d) = let(full = plate_w - 2 * (hole_x - px) - 20 - (nameplates ? 
 
 // A device faceplate in 1U pieces (piece = one of them; all by default): every plate prints
 // on the diagonal, so none is taller than 1U. The pieces meet with the usual 0.8 mm EIA gap.
-module device_front(name, piece) split_u(dev_u(device(name)), piece) device_front_whole(name);
+module device_front(name, piece) { dev_check(name); split_u(dev_u(device(name)), piece) device_front_whole(name); }
 // cut an n U plate (children) into its 1U pieces, or one of them
 module split_u(n, piece) for (k = is_undef(piece) ? [0 : n - 1] : [piece]) difference() {
   intersection() {
@@ -758,7 +758,6 @@ module window_front(name) {
   wx = W / 2 - (win[0] + np) / 2 + (window_align == "right" ? np : 0);
   wz = dev_floor(d) + 1;
   nx = window_align == "right" ? wx - np + 4 : wx + win[0] + 6;  // nameplate pocket x
-  assert(d[0] + 2 < inner_w, str(name, " (", d[0], " mm) is too wide for the ", inner_w, " mm opening"));
   assert(plate_t + gap + d[1] + 8 <= rack_d - post_d / 2, str(name, " is too deep for the rack"));
   difference() {
     union() {
@@ -1125,10 +1124,16 @@ module cable_clip() {
   }
 }
 
+// Every device front, rack row and export checks its device here, the plain size first: a
+// too-wide device says so before the strip carrier beside it complains.
+module dev_check(name) let(d = device(name)) {
+  assert(d[0] + 2 < inner_w, str(name, " (", d[0], " mm) is too wide for the ", inner_w, " mm opening"));
+  assert(!led_strip || W / 2 - d[0] / 2 >= post_w + sc_w + 0.5, str(name, " leaves no room for the status strip carrier beside it: widen the opening"));
+  assert(!led_strip || !dev_bezel(d) || bz_win_p(d)[0] - (lb_x + lb_w / 2) >= 1.2, str(name, ": light bar too close to the window"));
+}
 module device_set(name, i = 3) {
   d = device(name);
-  assert(!led_strip || W / 2 - d[0] / 2 >= post_w + sc_w + 0.5, str(name, " leaves no room for the status strip carrier beside it: widen narrow_w"));
-  assert(!led_strip || !dev_bezel(d) || bz_win_p(d)[0] - (lb_x + lb_w / 2) >= 1.2, str(name, ": light bar too close to the window"));
+  dev_check(name);
   if (is_undef($gear) || $gear == "fronts") translate([0, 0, i * u]) device_front(name);
   if (!is_undef($gear) && $gear == "inserts" && dev_bezel(d)) translate([0, 0, i * u]) { if (led_strip) light_bar(); if (bz_tag(d)) name_tag(d, is_undef($tag) ? "" : $tag); }
   if (is_undef($gear) || $gear == "rails") {
@@ -1225,8 +1230,7 @@ module row_front(r, i) let(f = r[0], k = row_at(i), d = row_dev(r)) translate([0
   }
   else if (f[0] == "drawer") { if (fronts) drawer(span(r)); }   // one print: front and box (its rails are the middle)
   else if (!is_undef(d)) {
-    assert(!led_strip || W / 2 - d[0] / 2 >= post_w + sc_w + 0.5, str(f[0], " leaves no room for the status strip carrier beside it: widen the opening"));
-    assert(!led_strip || !dev_bezel(d) || bz_win_p(d)[0] - (lb_x + lb_w / 2) >= 1.2, str(f[0], ": light bar too close to the window"));
+    dev_check(f[0]);
     if (fronts) device_front(f[0]);
     if (!is_undef($gear) && $gear == "inserts" && dev_bezel(d)) { if (led_strip) light_bar(); if (bz_tag(d)) name_tag(d, len(f) > 1 ? f[1] : ""); }
   }
