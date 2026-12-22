@@ -80,7 +80,7 @@ shelf (with dividers for the two-up entries). Up to 35 mm high is 1U, up to 80 m
 | `side_vents` | `lower` (like R3), `all`, `none` |
 | `filters` | Clip-in retainers that hold a sheet of PC fan filter mesh (~0.5–1 mm) behind each vent |
 | `fan` | `base`: one 140 mm fan in the base plate, a filtered intake (positive pressure) |
-| `feet_h`, `feet_inset` | Feet under the base; 15–18 mm with a base fan. `feet_inset = 6` sets them back for a shadow gap. Each foot has a ribbed boss that presses into the base corner counterbore under the screw head (no glue). Print them in the panel colour |
+| `feet_h`, `feet_inset` | Feet under the base: 10 mm whenever the base plate has vents (with `feet_h = 0` they sit flat on the shelf), 15–18 mm with a base fan. `feet_inset = 6` sets them back for a shadow gap. Each foot has a ribbed boss that presses into the base corner counterbore under the screw head (no glue). Print them in the panel colour |
 | `rear` | `cover`: vented 1U covers on the rear posts, flush with the frame (the Minis exhaust through the vents; cable slots per `rear_slots`), or open |
 
 ### Hex nuts
@@ -120,6 +120,8 @@ behind the vents still help. Blow the Minis out twice a year.
   or a sagging channel roof. It should slide with a light push and no tool; if it binds, raise
   `cas_gap` (0.3 mm a side by default) by 0.05 mm and print that pair again. The channel mouths
   and the cassette tips have a 0.4 mm lead-in.
+- **Top and base plates on a 210 mm bed** (197.6 × 193.6 mm, about 3 mm from each edge): turn the
+  skirt off and print them without a brim, or the skirt runs off the bed.
 - **Posts** come out of `part="post"` already lying on their inner face, so they need no
   supports and the layers run along the post. Print `right=true` for the right-hand posts.
 - **Logo:** the raised logo and rim are the last 0.6 mm of the top plate. Add a filament change

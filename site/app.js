@@ -114,7 +114,7 @@ const SCHEMA = [
   { key: "side_vents", label: "Side vents", type: "seg", def: "all", options: { lower: "Lower", all: "All", none: "None" }, when: (s) => s.side !== "none" },
   { key: "rear", label: "Back of a new U", type: "seg", def: "cover", options: { cover: "Vented cover", open: "Open" } },
   { key: "fan", label: "Fan", type: "seg", def: "none", options: { none: "None", base: "140 mm in the base" } },
-  { key: "feet_h", label: "Feet (mm)", type: "range", def: 0, min: 0, max: 30, step: 1, help: "10 mm for looks, 15–18 mm with a base fan. They press into the base corners." },
+  { key: "feet_h", label: "Feet (mm)", type: "range", def: 10, min: 0, max: 30, step: 1, help: "10 mm lets the base vents breathe, 15–18 mm with a base fan. They press into the base corners." },
   { key: "feet_inset", label: "Feet set back (mm)", type: "range", def: 0, min: 0, max: 10, step: 1, help: "6 mm leaves a shadow gap: the rack floats.", when: (s) => s.feet_h > 0, fine: true },
   { key: "filters", label: "Dust filter frames", type: "toggle", def: false, fine: true },
 ];
@@ -268,6 +268,8 @@ function validate() {
       host >= 0 ? () => { state.rows[host][1][2] = true; } : undefined);
     if (cradles > 1) add("warn", null, null, `${cradles} controller cradles: one is enough.`);
   }
+  if (state.fan === "base" && state.feet_h < 15) add("warn", null, null, `The base fan draws air from under the rack: give it 15 mm feet (now ${state.feet_h} mm).`, () => { state.feet_h = 15; });
+  else if (state.fan !== "base" && state.vents !== "solid" && state.feet_h === 0) add("warn", null, null, "With no feet the base vents sit flat on the shelf: 10 mm feet let them breathe.", () => { state.feet_h = 10; });
   const r0 = state.rows[0];
   if (state.fan === "base" && r0 && (isDevice(r0[0][0]) || r0[1][0] !== "none")) add("error", 0, isDevice(r0[0][0]) ? 0 : 1,
     `The base fan stands 25 mm into U1 and runs into ${SHORT[r0[0][0]] ?? r0[0][0]}: leave U1 empty.`, () => {
