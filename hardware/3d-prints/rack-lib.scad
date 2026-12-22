@@ -94,7 +94,7 @@ seed = 7;              // changes the partial pattern
 detail = true;         // false skips vents and logos (fast collision checks)
 
 /* [Layout] */
-// Bottom to top. Devices: hp-mini, lenovo-tiny, dell-micro, nuc, pi, custom.
+// Bottom to top. Devices: any name in device() below, or custom.
 // ["blank", n] = honeycomb blank, ["empty", n] = leave n U free, ["keystone"] = 8-port keystone patch panel (1U).
 layout = [["blank", 2], ["hp-mini"], ["hp-mini"], ["hp-mini"], ["hp-mini"], ["hp-mini"], ["blank", 1]];
 custom_device = [150, 150, 40]; // custom: w, d, h in mm
@@ -111,14 +111,41 @@ window_align = "right";// [left, right] where the window sits when nameplates ar
 u_numbers = true;      // engrave U numbers on the left post lip
 front_text = "";       // engraved on the front of the top frame (e.g. a hostname)
 
-// Device presets: [w, d, h]. Wide devices rest on faceplate + rear ledges; narrow ones on a shelf.
+// Device presets: [w, d, h] in mm as the device sits in the rack: w = the face that looks out
+// (ports / power button), d = depth, h = height. Wide devices (w >= inner_w - 20) sit on rails;
+// narrow ones on a drop-in shelf. [w, d, h, n, g]: n equal units side by side with g mm between
+// them (w includes the gaps); the shelf gets a divider in each gap. Every preset fits the narrow
+// 192 mm opening (w <= 180 beside the status strip carrier), and so the 10-inch one too.
+// Sources: the manufacturer's spec sheet for each (the URL beside it); measure yours if unsure.
 function device(name) =
-  name == "hp-mini" ? [177.8, 175, 34] :
-  name == "lenovo-tiny" ? [179, 183, 34.5] :
-  name == "dell-micro" ? [182, 178, 36] :
-  name == "nuc" ? [117, 112, 54] :
-  name == "pi" ? [92, 63, 30] :                // one Raspberry Pi 4/5 in a case, on a shelf
-  name == "sg108e" ? [158, 101, 25] :          // TP-Link TL-SG108E, ports to the front, on a shelf
+  // Mini PCs
+  name == "hp-mini" ? [177.8, 175, 34] :       // HP EliteDesk / ProDesk 400/600/800 G2-G9 Mini, Elite/Pro Mini 400/600/800 G9 (1 L chassis): HP QuickSpecs, 177 x 175 x 34
+  name == "lenovo-tiny" ? [179, 183, 34.5] :   // ThinkCentre M700q-M920q, M70q-M90q Gen 1-5, M75q: Lenovo PSREF (psref.lenovo.com, ThinkCentre_M920_Tiny_Spec), 179 x 182.9 x 34.5
+  name == "dell-micro" ? [182, 178, 36] :      // OptiPlex 3000/5000/7000 Micro (3060-7090, 7010): Dell spec sheet, 182 x 178 x 36 (2U: 36 mm + clearance > 1U)
+  name == "nuc" ? [117, 112, 54] :             // Intel NUC 8-13 Pro tall, ASUS NUC 14 Pro tall: asus.com/.../asus-nuc-14-pro/techspec, 117 x 112 x 54
+  name == "nuc-slim" ? [117, 112, 37] :        // Intel NUC slim, ASUS NUC 14 Pro slim: same source, 117 x 112 x 37 (2U: 1 mm over a 1U shelf)
+  name == "beelink-ser" ? [126, 113, 42] :     // Beelink SER5 / SER5 Pro / SER6: Beelink user manual, 126 x 113 x 42
+  name == "beelink-eq" ? [124, 112, 38] :      // Beelink EQ12 / EQ12 Pro: bee-link.com spec, 124 x 112 x 38
+  name == "minisforum-um" ? [130, 126, 52.3] : // Minisforum UM790 Pro / UM780 XTX: minisforum.com spec, 130 x 126 x 52.3
+  name == "gmktec-g3" ? [114, 106, 42.5] :     // GMKtec NucBox G3 / G3 Plus: gmktec.com product page, 114 x 106 x 42.5
+  // Single-board computers
+  name == "pi" ? [98, 70, 31] :                // Raspberry Pi 5 (or 4) in the official case: raspberrypi.com/products/raspberry-pi-5-case, 98 x 70 x 31 (the Pi 4 case is smaller)
+  name == "pi-x2" ? [170, 98, 31, 2, 30] :     // two cased Pis, network end out: 70 mm each, 30 mm between for the USB-C plug on the long side
+  name == "zimaboard" ? [138.7, 81.4, 34.9] :  // ZimaBoard 832/432, ports on the long side: zimaspace.com/products/single-board-server, 138.7 x 81.4 x 34.9
+  name == "opi5" ? [100, 62, 25] :             // Orange Pi 5, bare board with a heatsink: orangepi.org board drawing 100 x 62; 25 mm high with feet and heatsink (measure yours)
+  // Switches and routers, ports to the front
+  name == "sg108e" ? [158, 101, 25] :          // TP-Link TL-SG108E / TL-SG108 (metal): tp-link.com spec, 158 x 101 x 25
+  name == "sg105" ? [100, 98, 25] :            // TP-Link TL-SG105 / TL-SG105E (metal): tp-link.com/products/details/tl-sg105, 99.8 x 98 x 25
+  name == "gs308" ? [158, 101, 29] :           // Netgear GS308 / GS308E / GS108E: Netgear data sheet (GS105E_GS108E_DS.pdf), 158 x 101 x 29
+  name == "gs305" ? [101, 94, 29] :            // Netgear GS305 / GS305E: netgear.com/.../unmanaged/gs305, 101 x 94 x 29
+  name == "flex-mini" ? [107, 70, 21] :        // UniFi USW-Flex-Mini: techspecs.ui.com/unifi/switching/usw-flex-mini, 107 x 70 x 21
+  name == "lite8-poe" ? [163.7, 99.6, 31.7] :  // UniFi USW-Lite-8-PoE, ports on the long side: techspecs.ui.com/unifi/switching/usw-lite-8-poe, 163.7 x 99.6 x 31.7
+  name == "hex" ? [113, 89, 28] :              // MikroTik hEX (RB750Gr3) / hEX S: mikrotik.com/product/RB750Gr3, 113 x 89 x 28
+  name == "crs305" ? [141, 115, 28] :          // MikroTik CRS305-1G-4S+IN: mikrotik.com/product/crs305_1g_4s_in, 141 x 115 x 28
+  name == "beryl-ax" ? [120, 74, 27] :         // GL.iNet Beryl AX (GL-MT3000): gl-inet.com product catalogue, 120 x 74 x 27
+  // Storage
+  name == "hdd-35" ? [101.6, 147, 26.1] :      // one 3.5" drive lying flat (USB/SATA dock or enclosure board): SFF-8301, 101.6 x 147 x 26.1
+  name == "ssd-25-x2" ? [149.7, 100, 15, 2, 10] : // two 2.5" drives up to 15 mm side by side: SFF-8201, 69.85 x 100 each
   name == "custom" ? custom_device : undef;
 pc_lift = 5;           // device bottom above the bottom of its U
 tray_t = 3.6;          // tray floor (drop-in shelves, brick caddy): stiff enough for warm bricks over a 168 mm span
@@ -641,6 +668,11 @@ function dev_wide(d) = d[0] >= inner_w - 20;
 // Device bottom above its first U: centred in its U span (never below the rails / shelf)
 function dev_floor(d) = max(dev_wide(d) ? pc_lift : pc_lift + tray_t, (dev_u(d) * u - d[2]) / 2);
 function dev_rest(d) = dev_wide(d) ? dev_floor(d) : dev_floor(d) - tray_t;  // top of the rail flanges
+// Several units side by side ([w, d, h, n, g]): each unit's x span, and the middle of each gap
+function dev_n(d) = len(d) > 3 ? d[3] : 1;
+function dev_units(d) = let(n = dev_n(d), g = n > 1 ? d[4] : 0, uw = (d[0] - (n - 1) * g) / n)
+  [for (k = [0 : n - 1]) [W / 2 - d[0] / 2 + k * (uw + g), uw]];
+function dev_gaps(d) = dev_n(d) < 2 ? [] : [for (k = [1 : dev_n(d) - 1]) dev_units(d)[k][0] - d[4] / 2];
 // Window widths snap to three classes so mixed faceplates read as one family
 function win_w(d) = let(full = plate_w - 2 * (hole_x - px) - 20 - (nameplates ? 78 : 0),
                         c = [for (f = [1, 2 / 3, 1 / 3]) if (full * f <= d[0] - 6 + 3) full * f])  // 3 mm tolerance
@@ -648,15 +680,14 @@ function win_w(d) = let(full = plate_w - 2 * (hole_x - px) - 20 - (nameplates ? 
 
 // A device faceplate in 1U pieces (piece = one of them; all by default): every plate prints
 // on the diagonal, so none is taller than 1U. The pieces meet with the usual 0.8 mm EIA gap.
-module device_front(name, piece) {
-  n = dev_u(device(name));
-  for (k = is_undef(piece) ? [0 : n - 1] : [piece]) difference() {
-    intersection() {
-      device_front_whole(name);
-      translate([-1, -50, k * u + z0]) cube([W + 2, 100, panel_h]);
-    }
-    for (z = [k * u + z0, k * u + z0 + panel_h]) plate_edge(z);
+module device_front(name, piece) split_u(dev_u(device(name)), piece) device_front_whole(name);
+// cut an n U plate (children) into its 1U pieces, or one of them
+module split_u(n, piece) for (k = is_undef(piece) ? [0 : n - 1] : [piece]) difference() {
+  intersection() {
+    children();
+    translate([-1, -50, k * u + z0]) cube([W + 2, 100, panel_h]);
   }
+  for (z = [k * u + z0, k * u + z0 + panel_h]) plate_edge(z);
 }
 module plate_edge(z) translate([px - 1, -0.01, z]) rotate([0, 90, 0]) linear_extrude(plate_w + 2) polygon([[-0.8, 0], [0.8, 0], [0, 0.8]]);
 
@@ -757,11 +788,12 @@ module device_shelf(name, i = 0, bay, cradle = false) {
     dy = plate_t + gap + d[1];                 // back of the device
     by = dy + 4 + 25;                          // brick bay (if any)
     cx = post_w + 4;                           // controller cradle: beside the bay, clear of the rail flange's pins
-    tray_floor(concat([for (x = gx) [x, rail_y0, x + 3, dy + 4]], [[gx[0], dy + 1, gx[1] + 3, dy + 4]],
+    tray_floor(concat([for (x = gx) [x, rail_y0, x + 3, dy + 4]], [[gx[0], dy + 1, gx[1] + 3, dy + 4]], [for (x = dev_gaps(d)) [x - 1.5, rail_y0, x + 1.5, rail_y0 + 30]],
       bay ? [for (y = [by - 2.4, by + brick[1] + 1]) [W / 2 - (brick[0] + 1) / 2, y, W / 2 + (brick[0] + 1) / 2, y + 2.4]] : [],
       cradle ? [[cx, by, cx + esp_board[0] + 4, by + esp_board[1] + 4]] : []));
     if (cradle) translate([cx, by, 0]) esp_cradle();
     for (x = gx) fin_y([x, rail_y0, 0], dy + 4 - rail_y0, 8, 3);    // guides, 0.5 mm clearance
+    for (x = dev_gaps(d)) fin_y([x - 1.5, rail_y0, 0], 30, 8, 3);   // dividers between units: the front 30 mm (cords run behind)
     fin_x([gx[0], dy + 1, 0], gx[1] - gx[0] + 3, 8, 3);             // stop behind the device
     // brick bay behind the device (25 mm for its cables first): a crosswise pocket, open at the
     // ends for the brick's cords
@@ -904,6 +936,75 @@ module keystone_panel() {
 }
 assert(ks_n * ks_pitch <= inner_w - 2, "keystone panel: too many jacks for the opening");
 
+// --- more fronts: brush pass-through, fan panel, open shelf, drawer ------------------------------
+// A screwed panel n U tall: the bezel face, the rack holes and a light bar slot in every U;
+// children() are cut from it. Printed face down in 1U pieces (split_u) like every plate.
+module panel_plate(n) {
+  difference() {
+    bz_face(plate_t) difference() {
+      translate([px, z0]) rrect([plate_w, n * u - 0.8], bz_corner);
+      for (k = [0 : n - 1], x = ear_x, z = face_z) translate([x, k * u + z]) circle(d = bolt_hole, $fn = 40);
+    }
+    children();
+    for (k = [0 : n - 1]) translate([0, 0, k * u]) {
+      if (led_strip) { bz_slab(-1, plate_t + 2) lb2d(); bz_slab(-1, 1.2) lb2d(0.2); bz_slab(led_skin, plate_t) lb2d(0.15, true); }
+      for (x = ear_x, z = face_z) translate([x, -1, z]) rotate([-90, 0, 0]) translate([0, 0, 0.99]) cylinder(d1 = bolt_hole + 1.2, d2 = bolt_hole, h = 0.6);
+    }
+    led_groove();
+  }
+}
+// Brush panel, 1U: a cable pass-through slot closed by printed fingers. The plate is a 0.6 mm skin
+// over the slot (the first layers face down), slit into 2.2 mm fingers that meet in the middle, so
+// cables push through and the slot stays closed round them. PETG works; TPU is softer.
+brush_slot = [inner_w - 40, 24]; brush_skin = 0.6; brush_pitch = 3; brush_kerf = 0.8;
+module brush_panel() let(zc = z0 + panel_h / 2, x0 = W / 2 - brush_slot[0] / 2) panel_plate(1) {
+  translate([x0, brush_skin, zc - brush_slot[1] / 2]) cube([brush_slot[0], plate_t, brush_slot[1]]);   // the slot behind the skin
+  translate([x0, -1, zc - 0.5]) cube([brush_slot[0], plate_t + 2, 1]);                                 // where the fingers meet
+  for (x = [x0 + brush_pitch / 2 : brush_pitch : x0 + brush_slot[0] - 1])
+    translate([x - brush_kerf / 2, -1, zc - brush_slot[1] / 2]) cube([brush_kerf, plate_t + 2, brush_slot[1]]);
+}
+// Fan panel: as many fans as fit across (80 mm: 2, 92 / 120 mm: 1), each behind a honeycomb guard,
+// screwed to the plate with the usual fan screws. 80 mm takes 2U, 92 and 120 mm 3U; the 1U pieces
+// are tied by the fans. They blow in at the front (filtered, like the base fan).
+function fan_u(s) = ceil((s + 4) / u);
+function fan_pitch(s) = s == 92 ? 82.5 : s == 120 ? 105 : 71.5;     // screw hole spacing
+function fan_n(s) = max(1, floor((inner_w - 2 * (sc_w + 2)) / (s + 4)));
+function fan_x(s, k) = W / 2 + (k - (fan_n(s) - 1) / 2) * (s + 4);
+fan_t = 25;
+module fan_panel(s = 80) panel_plate(fan_u(s)) for (k = [0 : fan_n(s) - 1]) translate([fan_x(s, k), 0, fan_u(s) * u / 2]) {
+  if (detail) intersection() {
+    rotate([-90, 0, 0]) translate([0, 0, -1]) cylinder(d = s - 2, h = plate_t + 2, $fn = 96);
+    translate([-s / 2, plate_t, -s / 2]) rotate([90, 0, 0]) hex_field([s, s], plate_t, 3, $vents = "full", $hex_d = 9);
+  } else rotate([-90, 0, 0]) translate([0, 0, -1]) cylinder(d = s - 2, h = plate_t + 2);
+  for (a = [-1, 1], b = [-1, 1]) translate([a * fan_pitch(s) / 2, -1, b * fan_pitch(s) / 2]) rotate([-90, 0, 0]) cylinder(d = 4.4, h = plate_t + 2, $fn = 20);
+}
+module fans_placed(s, i) for (k = [0 : fan_n(s) - 1]) translate([fan_x(s, k) - s / 2, plate_t + gap, i * u + (fan_u(s) * u - s) / 2]) cube([s, fan_t, s]);
+// Open shelf front, n U: a frame round the whole opening above a lipped tray (middle ["tray", true])
+shelf_win_x = post_w + sc_w + 3;
+module shelf_front(n = 1) panel_plate(n) let(z = pc_lift + tray_t + 0.4)
+  bz_slab(-1, plate_t + 2) translate([shelf_win_x, z]) rrect([W - 2 * shelf_win_x, n * u - z - 6], bz_corner);
+// Lipped tray on a rail pair (the open shelf's floor): lips at the front and back keep things on it
+module lip_tray() let(lips = [rail_y0 + 1, rail_y1 - 3.4]) {
+  tray_floor([for (y = lips) [post_w + 4.5, y, W - post_w - 4.5, y + 2.4]]);
+  for (y = lips) fin_x([post_w + 4.5, y, 0], inner_w - 9, tray_t + 8, 2.4);
+}
+// Drawer, n U: a front inside the opening, flush with the faceplates, and a box behind it that
+// slides on the plain rail flanges (no pins); the rear end plates stop it. One print, front down.
+drawer_d = 150;   // box depth behind the front
+drawer_x = post_w + sc_w + 1;   // box sides: clear of the status strip carrier
+module drawer(n = 1) {
+  fx = post_w + 0.5; bw = W - 2 * drawer_x; bh = n * u - 0.4 - pc_lift; wt = 2;
+  assert(fits_bed([W - 2 * fx, n * u], plate_t + drawer_d), str("a ", n, "U drawer doesn't fit the printer: lower drawer_d"));
+  difference() {
+    bz_face(plate_t) translate([fx, z0]) rrect([W - 2 * fx, n * u - 0.8], bz_corner);
+    bz_slab(-1, plate_t + 2) translate([W / 2 - 35, n * u - 0.4 - 18]) rrect([70, 12], 6);   // finger pull
+  }
+  translate([drawer_x, plate_t - 0.01, pc_lift]) difference() {
+    cube([bw, drawer_d, bh]);
+    translate([wt, -1, wt]) cube([bw - 2 * wt, drawer_d - wt + 1, bh]);
+  }
+}
+
 // Brick caddy, on a rail pair in a keystone row: a vented tray holding caddy_bricks power bricks
 // lengthwise between dividers (cords out of both open ends), behind the keystone jacks, and a
 // cradle for the ESP32 at the back. Drops onto the rails' shelf pins like a device shelf.
@@ -986,9 +1087,10 @@ module hp_front() device_front("hp-mini");
 
 // --- rows: what each U holds, front / middle / back -----------------------------------
 // slots = [[front, middle, back], ...] bottom to top, each zone [kind, args...]:
-//   front   [device, tag] | ["keystone", ports] | ["blank"] | ["none"]
+//   front   [device, tag] | ["keystone", ports] | ["blank"] | ["brush"] | ["fan", 80|92|120]
+//           | ["open-shelf", n] | ["drawer", n] | ["none"]
 //   middle  ["rails"] (wide device) | ["shelf", bay, cradle] (narrow device) | ["caddy", bricks, cradle]
-//           | ["tray"] (a vented cable tray) | ["none"]
+//           | ["tray", lip] (a vented tray; lip = true for an open shelf) | ["drawer"] | ["none"]
 //   back    ["vent"] | ["slots"] | ["solid"] (rear covers) | ["switch"] (switch tray) | ["open"]
 // A device row spans its height in U; every other row is 1U. Left empty, the rows come from
 // `layout` (the older list) with the defaults below, so old configurations stay as they were.
@@ -1002,7 +1104,9 @@ function back_legacy(k) = switch_tray && k == rack_u - 1 ? ["switch"] : rear != 
 function legacy_fm() = len(layout) == 0 ? [] : [for (i = [0 : len(layout) - 1]) let(it = layout[i], n = it[0]) for (k = [0 : (is_panel(n) ? item_u(it) : 1) - 1])
   [n == "empty" ? ["none"] : n == "blank" ? ["blank"] : n == "keystone" ? ["keystone", keystone_ports] : [n, i < len(tags) ? tags[i] : ""],
    n == "keystone" ? ["caddy", caddy_bricks, true] : is_panel(n) ? ["none"] : dev_wide(device(n)) ? ["rails"] : ["shelf", has(brick_bays, n), false]]];
-function span(r) = has(["blank", "none", "keystone"], r[0][0]) ? 1 : dev_u(device(r[0][0]));
+panel_kinds = ["blank", "empty", "none", "keystone", "brush", "fan", "open-shelf", "drawer"];   // fronts without a device
+function front_u(f) = f[0] == "fan" ? fan_u(len(f) > 1 ? f[1] : 80) : has(["open-shelf", "drawer"], f[0]) ? (len(f) > 1 ? f[1] : 1) : 1;
+function span(r) = has(panel_kinds, r[0][0]) ? front_u(r[0]) : dev_u(device(r[0][0]));
 function spans(R, i) = i <= 0 ? 0 : span(R[i - 1]) + spans(R, i - 1);
 fm_ = legacy_fm();
 base_ = len(slots) > 0 ? slots : [for (i = [0 : max(len(fm_) - 1, 0)]) if (len(fm_) > 0) concat(fm_[i], [back_legacy(spans(fm_, i))])];
@@ -1010,8 +1114,8 @@ layout_u = spans(base_, len(base_));
 assert(layout_u <= rack_u, str("the layout needs ", layout_u, " U but the rack has ", rack_u, ": raise rack_u"));
 rows = concat(base_, fill_blanks && layout_u < rack_u ? [for (k = [layout_u : rack_u - 1]) [["blank"], ["none"], back_legacy(k)]] : []);
 function row_at(i) = spans(rows, i);
-function row_dev(r) = is_panel(r[0][0]) || r[0][0] == "none" ? undef : device(r[0][0]);
-function row_front_u(r) = r[0][0] == "none" ? 0 : span(r);   // U of faceplate in this row
+function row_dev(r) = has(panel_kinds, r[0][0]) ? undef : device(r[0][0]);
+function row_front_u(r) = has(["none", "drawer"], r[0][0]) ? 0 : span(r);   // U of screwed faceplate in this row
 function u_back(k) = let(b = [for (i = [0 : max(len(rows) - 1, 0)]) if (len(rows) > 0 && k >= row_at(i) && k < row_at(i) + span(rows[i])) rows[i][2]]) len(b) > 0 ? b[0] : back_legacy(k);
 
 // Rails: one pair under every row with a middle (its first U), plus the frame's own pairs either
@@ -1060,6 +1164,11 @@ module row_front(r, i) let(f = r[0], k = row_at(i), d = row_dev(r)) translate([0
   fronts = is_undef($gear) || $gear == "fronts";
   if (f[0] == "blank") { if (fronts) blank(1, i == logo_row); }
   else if (f[0] == "keystone") { if (fronts) keystone_panel($ks = len(f) > 1 ? f[1] : ks_n); if (!is_undef($gear) && $gear == "inserts" && led_strip) light_bar(); }
+  else if (has(["brush", "fan", "open-shelf"], f[0])) {
+    if (fronts) { if (f[0] == "brush") brush_panel(); else if (f[0] == "fan") fan_panel(len(f) > 1 ? f[1] : 80); else shelf_front(span(r)); }
+    if (!is_undef($gear) && $gear == "inserts" && led_strip) for (j = [0 : span(r) - 1]) translate([0, 0, j * u]) light_bar();
+  }
+  else if (f[0] == "drawer") { if (fronts) drawer(span(r)); }   // one print: front and box (its rails are the middle)
   else if (!is_undef(d)) {
     assert(!led_strip || W / 2 - d[0] / 2 >= post_w + sc_w + 0.5, str(f[0], " leaves no room for the status strip carrier beside it: widen the opening"));
     assert(!led_strip || !dev_bezel(d) || bz_win_p(d)[0] - (lb_x + lb_w / 2) >= 1.2, str(f[0], ": light bar too close to the window"));
@@ -1082,7 +1191,10 @@ module row_middle(r, i) let(m = r[1], k = row_at(i), d = row_dev(r)) if (is_unde
   } else if (m[0] == "tray") {
     assert(is_undef(d), str("U", k + 1, ": a cable tray can't sit behind ", r[0][0]));
     rail_pair(k, pc_lift, undef, true);
-    translate([0, 0, k * u + pc_lift]) tray_floor();
+    translate([0, 0, k * u + pc_lift]) if (len(m) > 1 && m[1]) lip_tray(); else tray_floor();
+  } else if (m[0] == "drawer") {
+    assert(r[0][0] == "drawer", str("U", k + 1, ": a drawer needs its drawer front"));
+    rail_pair(k, pc_lift);
   }
 }
 module layout_items() if (len(rows) > 0) for (i = [0 : len(rows) - 1]) { row_front(rows[i], i); row_middle(rows[i], i); }
@@ -1102,7 +1214,8 @@ module layout_bricks() if (len(rows) > 0) for (i = [0 : len(rows) - 1]) let(r = 
 }
 
 module layout_devices() if (len(rows) > 0) for (i = [0 : len(rows) - 1]) let(d = row_dev(rows[i]))  // the devices themselves, for pictures
-  if (!is_undef(d)) translate([(W - d[0]) / 2, plate_t + gap, row_at(i) * u + dev_floor(d)]) cube(d);
+  if (rows[i][0][0] == "fan") fans_placed(len(rows[i][0]) > 1 ? rows[i][0][1] : 80, row_at(i));
+  if (!is_undef(d)) for (un = dev_units(d)) translate([un[0], plate_t + gap, row_at(i) * u + dev_floor(d)]) cube([un[1], d[1], d[2]]);
 
 // switch trays at the back (a U whose back is "switch"), and the switch in each, for pictures
 module layout_switch_trays() for (k = [0 : rack_u - 1]) if (u_back(k)[0] == "switch") translate([0, 0, k * u]) switch_tray();
