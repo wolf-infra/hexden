@@ -58,10 +58,12 @@ nut_w = 10.4;          // DIN 557 square nut (10 x 10 x 5) + clearance
 nut_t = 5.6;
 cas_t = 5;             // rack nut cassette: as thick as the nut (the pockets go through)
 cas_w = nut_w + 2;     // 1 mm rails beside each nut
+cas_gap = 0.3;         // channel clearance each side of the cassette: a 180 mm stick in a closed channel needs room for elephant foot and sag (tune with the fit test)
+cas_lead = 0.4;        // 45 degree lead-in on the channel mouths and the cassette tips
 cas_pocket = 10.2;     // pocket length along the cassette: a light press fit on a 10 mm nut (tune with the fit test)
 nut_shape = "square";  // [square, hex] square = DIN 557; hex = ISO 4032 / DIN 934 (10 mm AF, <= 5.2 mm thick, not nyloc)
 nut_af = 10.1;         // hex pocket across the flats: a light press fit on a 10 mm AF nut (tune with the fit test)
-nut_h = nut_shape == "hex" ? 5.2 : 5;   // nut thickness (max): it rides in the cas_t + 0.4 channel
+nut_h = nut_shape == "hex" ? 5.2 : 5;   // nut thickness (max): it rides in the cas_t + 2 cas_gap channel
 // pocket length along the slide (the post for a cassette, x for corner nut A): a hex points its corners that way
 function nut_len() = nut_shape == "hex" ? nut_af / cos(30) : cas_pocket;
 // 2D nut pocket, centred, slide axis along y (hex: flats face +-x). c = clearance taken off each side (keys).
@@ -210,18 +212,29 @@ ear_x = [hole_x, W - hole_x];
 // inner face (EIA 10-inch: the holes sit 7.1 mm inside it), the inner rail goes: the pockets open
 // on that side (the channel wall holds the nuts) and the outer rail takes 2 mm, so the cassette
 // keeps its width. Slide those in with the solid rail to the post's outer face.
-cas_in = post_w - hole_x - nut_w / 2 - 0.2 - 1.6 >= 1 ? 1 : 0;
+cas_in = post_w - hole_x - nut_w / 2 - cas_gap - 1.6 >= 1 ? 1 : 0;
 cas_out = cas_w - nut_w - cas_in;
 cas_x = hole_x - nut_w / 2 - cas_out;  // cassette outer edge, post x
 // Key: an open-sided cassette is not symmetric, and flipped it puts the nuts 2 mm off the holes. Its two
-// outer-rail edges get a 45 deg chamfer and the channel a matching rib in both outer corners: 0.28 mm
+// outer-rail edges get a 45 deg chamfer and the channel a matching rib in both outer corners: cas_gap x 1.4
 // clearance along the chamfer, and a flipped cassette meets the ribs with its square corners.
 cas_key = cas_in == 0;
 cas_key_c = 1.2;       // chamfer / rib leg
+cas_ch = [cas_w + 2 * cas_gap, cas_t + 2 * cas_gap];   // channel section
 module cas_channel(h) difference() {   // nut channel, post coordinates from its outer-front corner
-  cube([cas_w + 0.4, cas_t + 0.4, h]);
-  if (cas_key) for (m = [0, 1]) translate([0, m * (cas_t + 0.4), -1]) mirror([0, m, 0])
+  cube([cas_ch[0], cas_ch[1], h]);
+  if (cas_key) for (m = [0, 1]) translate([0, m * cas_ch[1], -1]) mirror([0, m, 0])
     linear_extrude(h + 2) polygon([[-1, -1], [cas_key_c + 1, -1], [-1, cas_key_c + 1]]);
+}
+// lead-in at a channel mouth (z = the piece end, up = the channel runs up from it): 45 degrees, cas_lead deep
+module cas_mouth(y, z, up = true) translate([cas_x - cas_gap, y, z]) mirror([0, 0, up ? 0 : 1]) hull() {
+  translate([-cas_lead, -cas_lead, -1]) cube([cas_ch[0] + 2 * cas_lead, cas_ch[1] + 2 * cas_lead, 1]);
+  cube([cas_ch[0], cas_ch[1], cas_lead]);
+}
+// cassette body, l long, with its tips chamfered cas_lead all round (they find the channel mouth)
+module cas_bar(l) hull() {
+  translate([cas_lead, 0, cas_lead]) cube([cas_w - 2 * cas_lead, l, cas_t - 2 * cas_lead]);
+  translate([0, cas_lead, 0]) cube([cas_w, l - 2 * cas_lead, cas_t]);
 }
 module cas_chamfers(l) if (cas_key) for (z = [0, cas_t])   // cassette outer-rail edges (x = 0)
   translate([0, -1, z]) rotate([-90, 0, 0]) linear_extrude(l + 2) rotate(45) square(cas_key_c * sqrt(2), center = true);
@@ -249,8 +262,8 @@ assert(fits_bed([side_len, seg_max * u], side_t), str("side panel (", side_len, 
 assert(tongue + 1 < sc_lock_z - 0.15 && sc_lock_z + sc_tab + sc_travel + 1 + wall + nut_t + 1.2 < u, "strip carrier tabs must clear the splice tongue and corner nut pockets");
 assert(fits_bed([plate_w, u], plate_t), "1U faceplate doesn't fit the printer: lower narrow_w");
 assert(fits_bed([(seg_max + 1) * u + 2 * beam_h, cas_w], cas_t), "nut cassette doesn't fit the printer: lower seg_max");
-assert(cas_x + cas_w + 0.2 + 1.6 <= post_w, "the rack nut channel needs a 1.6 mm wall to the inner face: widen plate_w");
-assert(nut_h <= cas_t + 0.2, "nut too thick for its 5.4 mm channel");
+assert(cas_x + cas_w + cas_gap + 1.6 <= post_w, "the rack nut channel needs a 1.6 mm wall to the inner face: widen plate_w");
+assert(nut_h <= cas_ch[1] - 0.2, str("nut too thick for its ", cas_ch[1], " mm channel"));
 assert(min([for (i = [0 : len(cas_z) - 1]) (i == len(cas_z) - 1 ? u + cas_z[0] : cas_z[i + 1]) - cas_z[i], rail_z + b_z, u - rail_z + b_z]) - nut_len() >= 2,
   "nut cassette web under 2 mm: hex nuts need front_screws = middle");
 assert(beam_h - (b_z + nut_len() / 2 + 0.6) >= 1.199, "top back nut channel needs a 1.2 mm roof");
@@ -480,7 +493,8 @@ module post_piece(n = seg_max, bottom = true, top = true) {
     // open only at the piece ends (covered by the cross beams or the next piece)
     for (k = [0 : n - 1], z = hole_z)
       translate([hole_x, -lip_t - 1, k * u + z]) rotate([-90, 0, 0]) cylinder(d = bolt_hole, h = lip_t + 1 + wall + cas_t + 1.2);
-    translate([cas_x - 0.2, wall, -1]) cas_channel(n * u + 2);
+    translate([cas_x - cas_gap, wall, -1]) cas_channel(n * u + 2);
+    for (z = [0, n * u]) cas_mouth(wall, z, z == 0);
     for (e = ends) {
       ez = e == 1 ? n * u : 0;
       dir = e == 1 ? -1 : 1;
@@ -509,8 +523,10 @@ module post_piece(n = seg_max, bottom = true, top = true) {
     // back channel behind the 3 mm bay wall: a second cassette carries the rail nuts and the side
     // beam nuts (B). Open at the bottom of the piece (the rack's underside for the lowest one),
     // closed at the top of the rack just past the top B nut.
-    translate([cas_x - 0.2, back_y, bottom ? -beam_h - 1 : -1])
+    translate([cas_x - cas_gap, back_y, bottom ? -beam_h - 1 : -1])
       cas_channel((top ? n * u + b_z + nut_len() / 2 + 0.6 : n * u + 1) - (bottom ? -beam_h - 1 : -1));
+    cas_mouth(back_y, bottom ? -beam_h : 0);
+    if (!top) cas_mouth(back_y, n * u, false);
     for (k = [0 : n - 1]) translate([hole_x, post_d + 1, k * u + rail_z]) rotate([90, 0, 0]) cylinder(d = bolt_hole, h = 1 + wall + cas_t + 1.4);
     // side panel recess on the outer face: a magnet pocket near each end (the recess edge and the
     // frames locate the panel; the magnets only hold it on)
@@ -522,7 +538,7 @@ module post_piece(n = seg_max, bottom = true, top = true) {
 }
 
 back_wall = 2.4;                              // bay wall in front of the back nuts: 1.2 mm stays at the extension's front face
-back_y = post_d - back_wall - cas_t - 0.4;    // back nut channel, post y
+back_y = post_d - back_wall - cas_ch[1];      // back nut channel, post y
 sock_y = back_y - 1.2;                        // splice socket back: 1.2 mm in front of the back channel
 
 // Print orientation: lying on the inner face (no supports, layers along the post).
@@ -538,12 +554,12 @@ function cas_hi(i, back) = i == n_seg - 1 ? (back ? H + b_z + nut_len() / 2 + 0.
 function cas_nuts(i, back) = let(lo = cas_lo(i, back), hi = cas_hi(i, back), k0 = round(max(lo, 0) / u), k1 = round(min(hi, H) / u) - 1)
   [for (k = [k0 : k1], z = back ? [rail_z] : cas_z) k * u + z, if (back && i == 0) -b_z, if (back && i == n_seg - 1) H + b_z];
 module cassette(i, back = false) let(lo = cas_lo(i, back)) difference() {
-  cube([cas_w, cas_hi(i, back) - lo - 0.4, cas_t]);
+  cas_bar(cas_hi(i, back) - lo - 0.4);
   for (z = cas_nuts(i, back)) translate([cas_out + nut_w / 2, z - lo - 0.2, -1]) linear_extrude(cas_t + 2) nut_hole(open = cas_in == 0);
   cas_chamfers(cas_hi(i, back) - lo - 0.4);
 }
 module cassette_u(n) difference() {   // a short front cassette, n U (fit test)
-  cube([cas_w, n * u - 0.4, cas_t]);
+  cas_bar(n * u - 0.4);
   for (k = [0 : n - 1], z = cas_z) translate([cas_out + nut_w / 2, k * u + z - 0.2, -1]) linear_extrude(cas_t + 2) nut_hole(open = cas_in == 0);
   cas_chamfers(n * u - 0.4);
 }

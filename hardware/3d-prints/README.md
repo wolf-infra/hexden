@@ -93,7 +93,7 @@ faces keep it captive). The square default does not change. Hex nuts need
 would be under 2 mm, and the model refuses it.
 
 - **Not nyloc.** A nyloc nut is 6 mm thick and ISO 4033 ("style 2") is 5.7 mm. Neither fits
-  the 5.4 mm channel.
+  the 5.6 mm channel.
 - **Not thin nuts.** DIN 439 / ISO 4035 jam nuts (3.2 mm) fit, but they carry about half the
   thread.
 - **Not flange nuts.** The flange is too wide for the pocket.
@@ -112,8 +112,14 @@ behind the vents still help. Blow the Minis out twice a year.
   1U cassette, the left end of an HP faceplate and a corner cap. The nuts must press into the
   cassette and the cassette must slide into the channel; an M6 passes the rack hole; a magnet
   presses into the post pocket; the light bar and name tag press into the faceplate; the cap
-  slides into a beam's counterbore. Tune `cas_pocket`, `nut_w` (`nut_af` for hex), `bolt_hole`, `magnet_d` and
+  slides into a beam's counterbore. Tune `cas_pocket`, `nut_w` (`nut_af` for hex), `cas_gap`, `bolt_hole`, `magnet_d` and
   `insert_fit` in `rack-lib.scad` if not.
+- **Then one post and one full cassette:** print `post` `piece=0` and the matching `cassette`
+  (the longest, about 180 mm for 6U and 220 mm for 8U), load its nuts and slide it the whole length
+  of the channel. The 1U cassette in the fit test can't show a long stick binding on elephant foot
+  or a sagging channel roof. It should slide with a light push and no tool; if it binds, raise
+  `cas_gap` (0.3 mm a side by default) by 0.05 mm and print that pair again. The channel mouths
+  and the cassette tips have a 0.4 mm lead-in.
 - **Posts** come out of `part="post"` already lying on their inner face, so they need no
   supports and the layers run along the post. Print `right=true` for the right-hand posts.
 - **Logo:** the raised logo and rim are the last 0.6 mm of the top plate. Add a filament change

@@ -39,7 +39,7 @@ else if (check == "control") intersection() { device_set("hp-mini", 3); translat
 
 // nut cassettes in post coordinates: length up the post, thickness from the channel front + 0.2
 module cassettes_seated(flip = false) for (b = [false, true])
-  translate([cas_x, (b ? back_y : wall) + 0.2 + cas_t, cas_lo(0, b) + 0.2]) rotate([90, 0, 0])
+  translate([cas_x, (b ? back_y : wall) + cas_gap + cas_t, cas_lo(0, b) + 0.2]) rotate([90, 0, 0])
     if (flip) translate([cas_w, 0, 0]) mirror([1, 0, 0]) cassette(0, b); else cassette(0, b);
 if (check == "cassette" || check == "cassette-flipped")
   intersection() { post_piece(segs[0], true, n_seg == 1); cassettes_seated(check == "cassette-flipped"); }
