@@ -4,7 +4,9 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-import { type Colors, U } from '../models/rack';
+import { U } from '../models/catalogue';
+import { type Colors } from '../models/rack';
+import { type RackViewer } from '../models/rack-viewer';
 
 export type View = 'iso' | 'front' | 'side' | 'top' | 'back';
 const VIEWS: Record<View, [number, number, number]> = {
@@ -17,7 +19,7 @@ const VIEWS: Record<View, [number, number, number]> = {
 
 /** The 3D view: the rack on the page's own stage, with a soft ground shadow. */
 @Injectable()
-export class ViewerService {
+export class ViewerService implements RackViewer {
   private renderer?: THREE.WebGLRenderer;
   private canvas?: HTMLCanvasElement;
   private readonly scene = new THREE.Scene();

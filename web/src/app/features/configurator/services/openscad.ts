@@ -1,10 +1,10 @@
 import { Injectable } from '@angular/core';
 
-import type { ScadResult } from '../models/scad';
+import type { ScadRenderer, ScadResult } from '../models/scad';
 
 /** A queue of OpenSCAD jobs on a web worker. The worker is recycled every few jobs to free wasm memory. */
 @Injectable({ providedIn: 'root' })
-export class OpenscadService {
+export class OpenscadService implements ScadRenderer {
   private worker: Worker | null = null;
   private jobId = 0;
   private jobsOnWorker = 0;
