@@ -109,9 +109,10 @@ behind the vents still help. Blow the Minis out twice a year.
 - **Faceplates, blanks and rear covers are all 1U** and print on the diagonal: a 2U device gets
   one plate per U. That makes them wide enough that the rack nuts sit inside the posts.
 - **Print the `fit-test` part first**: two post splice ends (one with a strip-carrier window), a
-  1U cassette, the left end of an HP faceplate and a corner cap. The nuts must press into the
+  1U cassette, the left end of an HP faceplate, a corner cap and a magnet coupon (holes 5.0 / 5.1 /
+  5.2 mm for `magnets = "5x2"`, 6.0 / 6.1 / 6.2 for 6 × 2). The nuts must press into the
   cassette and the cassette must slide into the channel; an M6 passes the rack hole; a magnet
-  presses into the post pocket; the light bar and name tag press into the faceplate; the cap
+  presses into the post pocket (set `magnet_d` to the smallest coupon hole a magnet presses into); the light bar and name tag press into the faceplate; the cap
   slides into a beam's counterbore. Tune `cas_pocket`, `nut_w` (`nut_af` for hex), `cas_gap`, `bolt_hole`, `magnet_d` and
   `insert_fit` in `rack-lib.scad` if not.
 - **Then one post and one full cassette:** print `post` `piece=0` and the matching `cassette`
@@ -162,7 +163,8 @@ each other, and stacking. CI also confirms the checks can catch a real collision
    the windows in the front-left post and push it down to lock, lower piece first.
 6. Side panels: press the magnets in with the panel face down on a flat surface, then set each
    panel in its recess. Keep one rule for polarity: every post magnet with the same pole out, every
-   panel magnet with the other, so any panel fits either side.
+   panel magnet with the other, so any panel fits either side. Two panels' magnets pull hard: if
+   one pulls out of its pocket, put it back with a drop of CA glue (superglue).
 7. Gear: rails and trays, then the faceplates from the front (they also keep the strip
    carriers in), rear covers from the back. Tighten snug plus 1/8 turn: more crushes the PETG under the head.
    Re-tighten every screw after the first warm week, PETG settles. The corner caps pry out with a

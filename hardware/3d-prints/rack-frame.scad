@@ -96,6 +96,15 @@ else if (part == "fit-test") {
   // the left end of an HP faceplate, face down: light bar slot + name tag pocket (insert_fit)
   translate([0, -80, 0]) intersection() { rotate([90, 0, 0]) device_front("hp-mini", 0); translate([-1, -u - 1, -1]) cube([px + 70, u + 2, 20]); }
   translate([100, -60, 0]) cap();   // corner cap: tests the counterbore fit with the beam
+  // magnet holes for the chosen magnets, 2.2 mm deep like the posts and panels: 5.0 / 5.1 / 5.2 (or
+  // 6.0 / 6.1 / 6.2); set magnet_d to the smallest one a magnet presses into and stays in
+  let(d0 = magnets == "5x2" ? 5 : 6) translate([30, -45, 0]) difference() {
+    linear_extrude(side_t) rrect([40, 16], 2);
+    for (k = [0 : 2]) {
+      translate([7 + k * 13, 10.5, side_t - magnet_h]) cylinder(d = d0 + k / 10, h = magnet_h + 1);
+      translate([7 + k * 13, 3.5, side_t - 0.6]) linear_extrude(1) text(str(d0, ".", k), size = 3, font = "Liberation Sans:style=Bold", halign = "center", valign = "center");
+    }
+  }
 }
 // Preview groups for the web configurator (one STL per colour)
 else if (part == "preview-frame") { posts(); frames(); logo_placed(); layout_logo(); caps_placed(); }
