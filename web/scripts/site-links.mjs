@@ -1,5 +1,5 @@
 // Runs the pure part of site/app.js (catalogue, schema, rows, links, validate, scadParams) in node
-// and prints fixtures the Angular port must reproduce exactly (models/rack.spec.ts). Regenerate with
+// and prints fixtures the Angular port must reproduce exactly (models/share-link.spec.ts). Regenerate with
 //   node scripts/site-links.mjs ../site/app.js > src/app/features/configurator/models/site-links.json
 // The line ranges below follow site/app.js; adjust them if that file moves things around.
 import fs from 'node:fs';

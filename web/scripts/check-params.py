@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CI: the Angular app's options and devices (models/rack.ts) must exist in the .scad files, like
+"""CI: the Angular app's options and devices (models/schema.ts, models/catalogue.ts) must exist in the .scad files, like
 site/check-params.py checks site/app.js, and must match site/app.js while both sites live."""
 import pathlib, re, sys
 
@@ -8,8 +8,8 @@ scad = (root / "hardware/3d-prints/rack-lib.scad").read_text() + (root / "hardwa
 EXTRA = {"layout", "show_sides", "part", "detail", "piece", "right", "base", "grip", "slot", "back", "front", "name", "device", "logo_svg"}
 
 
-def read(path):
-    src = (root / path).read_text()
+def read(*paths):
+    src = "".join((root / p).read_text() for p in paths)
     keys = set(re.findall(r"""\{\s*key:\s*["'](\w+)["']""", src)) - {"colors"}
     start = src.index("const DEVICES")
     block = src[start:src.index("};", start)]
@@ -17,7 +17,8 @@ def read(path):
     return keys, devices
 
 
-keys, devices = read("web/src/app/features/configurator/models/rack.ts")
+models = "web/src/app/features/configurator/models"
+keys, devices = read(f"{models}/schema.ts", f"{models}/catalogue.ts")
 missing = sorted(k for k in keys | EXTRA if not re.search(rf"^\s*{k}\s*=", scad, re.M))
 unknown = sorted(d for d in devices if f'name == "{d}"' not in scad)
 for k in missing: print(f"web option not in the model: {k}")
