@@ -119,6 +119,7 @@ each other, and stacking. CI also confirms the checks can catch a real collision
 4. Top frame: same as the base, with the top plate dropped in last.
 5. Status strip (optional): slide the strip into its carriers, drop each carrier's tabs into
    the windows in the front-left post and push it down to lock, lower piece first.
+   Wiring, firmware and controller: [`../rack-led/`](../rack-led/).
 6. Side panels: press the magnets in with the panel face down on a flat surface, then set each
    panel in its recess. Keep one rule for polarity: every post magnet with the same pole out, every
    panel magnet with the other, so any panel fits either side.

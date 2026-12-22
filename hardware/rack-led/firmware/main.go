@@ -8,7 +8,7 @@
 //	tinygo flash -target=pico .                 # Raspberry Pi Pico (recommended: no radio hardware)
 //	tinygo flash -target=esp32-coreboard-v2 .   # ESP32 dev board
 //
-// Protocol (from hardware/rack-led/controller): "S" + one byte per U, top to bottom, + "\n".
+// Protocol (from ../controller): "S" + one byte per U, top to bottom, + "\n".
 //
 //	O ok  W warn  D down  L locate  - off
 //
@@ -22,7 +22,7 @@ import (
 
 	"tinygo.org/x/drivers/ws2812"
 
-	"github.com/your-user/homelab/hardware/rack-led/firmware/layout"
+	"github.com/wolf-infra/printable-mini-rack/hardware/rack-led/firmware/layout"
 )
 
 const (

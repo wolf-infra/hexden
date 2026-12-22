@@ -1,6 +1,6 @@
 # Publishes the rack LED controller to ghcr.io/<owner>/<repo>/rack-led-controller.
-# Set rack_led_image in vars.yml to that name, then enable kubernetes/apps/rack-led.yaml.
-# Releases also push a :vX.Y.Z tag: pin that instead of :latest.
+# Run it with Docker on any Linux box, or in Kubernetes (hardware/rack-led/README.md).
+# A vX.Y.Z tag also pushes :vX.Y.Z: pin that instead of :latest.
 name: rack-led-image
 on:
   push:
