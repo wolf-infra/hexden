@@ -5,24 +5,28 @@ It slides into a printed carrier that drops into a slot on the inner face of the
 post, LEDs facing forward. Each server's bezel carries a white light bar that glows the colour
 of the pixels behind it, so a plate or server comes out without unplugging anything. The
 firmware works out which pixels sit behind each U's light bar (4–5 per U at 120 LED/m) and keeps
-the ones under the plate seams dark. A small controller in K3s tells it what each U should show.
+the ones under the plate seams dark. A small controller on any Linux machine tells it what
+each U should show: Kubernetes node health, a ping, or an HTTP health check (see [Controller](#controller)).
 
 ```
-K3s API ──► rack-led controller (pod on the host node) ──USB serial──► RP2040 (Zero/Pico) ──DIN──► pixel 1 ─► pixel 2 ─► …
+status source ──► rack-led controller (any Linux box, a Pi, or a pod) ──USB serial──► RP2040 (Zero/Pico) ──DIN──► pixel 1 ─► pixel 2 ─► …
 ```
 
-| Colour | State | Trigger |
-|---|---|---|
-| Dim emerald | OK | Node `Ready`, no pressure, Longhorn node and disks healthy |
-| Amber | WARN | Disk/memory/PID pressure, or a Longhorn node or disk that isn't ready or schedulable |
-| Solid red | DOWN | Node `NotReady`, or missing from the API |
-| Blinking purple | LOCATE | `kubectl label node <name> homelab.io/locate=true` (remove with `homelab.io/locate-`) |
-| Slow amber blink (all pixels) | WATCHDOG | No valid frame for 10 s: the controller, its host, the USB link, the API or its RBAC is broken, or `rack_led_slots` has the wrong length |
+| Colour | State | `kubernetes` | `ping` | `http` |
+|---|---|---|---|---|
+| Dim emerald | OK | Node `Ready`, no pressure, Longhorn node and disks healthy | Answers | 2xx |
+| Amber | WARN | Disk/memory/PID pressure, or a Longhorn node or disk that isn't ready or schedulable | | Any other status |
+| Solid red | DOWN | Node `NotReady`, or missing from the API | No answer in 2 s | No answer in 2 s |
+| Blinking purple | LOCATE | `kubectl label node <name> homelab.io/locate=true` (remove with `homelab.io/locate-`) | | |
 
-**Power.** The simplest setup powers everything from `rack_led_host`'s USB port (data and
+**Slow amber blink on every pixel (WATCHDOG):** no valid frame for 10 s. The controller, its
+host or the USB link is down, the Kubernetes API or its RBAC is broken, or the slot list doesn't
+have one entry per U.
+
+**Power.** The simplest setup powers everything from the controller host's USB port (data and
 power in one cable): about 75 mA all green, under 300 mA with every U blinking locate. If that
-node loses power the strip goes dark, which is still a signal.
-With a **Pico / Pico 2** you can add a second source so red stays visible: a second node's USB
+host loses power the strip goes dark, which is still a signal.
+With a **Pico / Pico 2** you can add a second power source so red stays visible: another machine's USB
 port (or a USB charger on the power bar) into VSYS through a 1N5817 Schottky; the Pico's own
 diode on VBUS makes it an OR. The **RP2040-Zero** has no VSYS pin: keep it on one source.
 
@@ -40,7 +44,7 @@ diode on VBUS makes it an OR. The **RP2040-Zero** has no VSYS pin: keep it on on
 | MCU 5 V (Zero) or VSYS (Pico) | strip 5 V |
 | GND | strip GND **and** MCU GND (common ground) |
 | MCU GPIO15 → 74AHCT125 level shifter → | strip DIN (3-pin JST at the top of the post) |
-| MCU USB | the host node named in `rack_led_host` |
+| MCU USB | the machine running the controller |
 
 A 330 Ω resistor in series on DIN and a 47–100 µF capacitor across 5 V/GND at the strip are
 cheap insurance (more capacitance can trip a host USB port at plug-in). Skipping the
@@ -64,15 +68,109 @@ The serial protocol is one line per frame: `S` + one byte per U, top to bottom (
 
 ## Controller
 
-- A pure-Go binary built on the standard library only, shipped as a `FROM scratch` image.
-  It polls the API every 2 s and has a unit test for the state logic: `go test ./...`.
-- The udev rule (`udev/99-rack-led.rules`) creates `/dev/rack-led`. Ansible installs it on
-  `rack_led_host` (RP2040 under TinyGo: `2e8a:000a` Pico/Pico 2, `2e8a:0003` RP2040-Zero; it
-also tells ModemManager to leave the port alone). Check with `udevadm info -a /dev/ttyACM0`.
+A small Go binary (`controller/`): every 2 s it asks a **source** about each U and writes one
+frame to the board. Pick the source in the config:
 
-## Enable
+| `source` | Each slot is | Needs |
+|---|---|---|
+| `kubernetes` (default) | a node name | to run in-cluster, with a service account that can list nodes (and Longhorn nodes) |
+| `ping` | `host` (ICMP echo) or `host:port` (TCP connect) | nothing: works on any LAN |
+| `http` | a URL (GET, redirects followed) | nothing |
 
-1. Push to `main`. The `rack-led-image` workflow publishes `ghcr.io/<you>/<repo>/rack-led-controller`.
-   Make that package **public** (it contains no secrets), or add an image pull secret.
-2. Set `rack_led_host`, `rack_led_slots` (one entry per U, top to bottom; `-` for a U without a node) and `rack_led_image` (pin a `:vX.Y.Z` tag) in `vars.yml`, then re-run `site.yml` (`prepare.yml` installs the udev rule, `bootstrap.yml` the settings).
-3. Uncomment `rack-led.yaml` in `kubernetes/apps/kustomization.yaml`.
+Slots run top to bottom, one per U the strip covers (`rackU` in the firmware); `-` (or an empty
+entry) is a U with nothing to show, such as the keystone panel. Probes run in parallel and time
+out after 2 s, so one dead box never delays the others.
+
+**Config** comes from a YAML file named by `CONFIG`, and the environment overrides it:
+
+```yaml
+# /etc/rack-led.yaml
+source: ping
+device: /dev/rack-led      # the default
+slots:
+  - "-"                    # U1 keystones (quote the dash)
+  - 192.168.1.2:443        # U2 switch: TCP connect to its web UI
+  - nas.lan                # U3 ICMP
+  - nuc-01.lan
+  - nuc-02.lan
+  - nuc-03.lan
+```
+
+| Variable | Meaning |
+|---|---|
+| `CONFIG` | path to the YAML file (optional) |
+| `SOURCE` | `kubernetes`, `ping` or `http` |
+| `SLOTS` | comma-separated slots, e.g. `-,192.168.1.2:443,nas.lan` |
+| `DEVICE` | serial port (default `/dev/rack-led`) |
+
+ICMP: the controller first tries an unprivileged ICMP socket (allowed by
+`net.ipv4.ping_group_range`, the default on systemd distros, Raspberry Pi OS and inside Docker
+containers), then a raw one (root or `CAP_NET_RAW`). If neither works, ping a TCP port instead.
+
+### On any Linux box or a Pi
+
+Plug the board in, then give it a stable name and let the `dialout` group use it:
+
+```sh
+sudo cp udev/99-rack-led.rules /etc/udev/rules.d/ && sudo udevadm control --reload && sudo udevadm trigger
+ls -l /dev/rack-led          # check; IDs for other boards: udevadm info -a /dev/ttyACM0
+```
+
+The rule covers an RP2040 under TinyGo (`2e8a:000a` Pico/Pico 2, `2e8a:0003` RP2040-Zero) and
+tells ModemManager to leave the port alone; ESP32 bridges are commented in it.
+
+**Docker** (amd64 and arm64 image):
+
+```sh
+docker run -d --name rack-led --restart unless-stopped \
+  --device /dev/rack-led --group-add "$(getent group dialout | cut -d: -f3)" \
+  -v /etc/rack-led.yaml:/rack-led.yaml:ro -e CONFIG=/rack-led.yaml \
+  ghcr.io/wolf-infra/printable-mini-rack/rack-led-controller:latest
+```
+
+**Or the bare binary** with systemd (Go 1.26+, no cgo; cross-compile from any machine):
+
+```sh
+cd controller && GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -o rack-led .   # amd64 for a PC
+sudo install rack-led /usr/local/bin/
+sudo tee /etc/systemd/system/rack-led.service >/dev/null <<'EOF'
+[Unit]
+Description=Rack status LED
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Environment=CONFIG=/etc/rack-led.yaml
+ExecStart=/usr/local/bin/rack-led
+Restart=always
+RestartSec=5
+DynamicUser=yes
+SupplementaryGroups=dialout
+AmbientCapabilities=CAP_NET_RAW
+
+[Install]
+WantedBy=multi-user.target
+EOF
+sudo systemctl enable --now rack-led && journalctl -u rack-led -f
+```
+
+If the board is unplugged the controller exits and systemd (or Docker, or Kubernetes) restarts it.
+
+### In Kubernetes
+
+The `kubernetes` source runs as a pod pinned to the node the board is plugged into. A ready-made
+deployment with its RBAC, and the Ansible that installs the udev rule, live in
+[homelab-k3s-template](https://github.com/wolf-infra/homelab-k3s-template)
+(`kubernetes/apps/rack-led.yaml`, vars `rack_led_host`, `rack_led_slots`, `rack_led_image`).
+It only sets `SLOTS` and `DEVICE`, so it keeps the default source. In your own cluster, copy that
+manifest: the pod needs `/dev/rack-led` mounted, the `dialout` group, and list on `nodes` (plus
+`longhorn.io` `nodes` in `longhorn-system` if you run Longhorn).
+
+### Image and tests
+
+- `rack-led-image` publishes `ghcr.io/<owner>/<repo>/rack-led-controller` (a `FROM scratch`
+  image, runs as UID 65534) on every push to `main` touching `controller/`, and a `:vX.Y.Z` tag
+  for each release tag: pin that rather than `:latest`. The package must be **public** (it holds
+  no secrets) for pulls without a pull secret.
+- `go vet ./... && go test ./...` in `controller/` covers the config, the slot mapping, the frame,
+  and every source against fakes (no network). CI runs it with the firmware tests and builds.

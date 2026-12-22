@@ -1,5 +1,6 @@
-// rack-led polls Kubernetes for node and Longhorn health and writes one status
-// frame per tick to the rack LED microcontroller over serial.
+// rack-led asks a status source (Kubernetes, ping or HTTP) about the device in
+// each U and writes one status frame per tick to the rack LED microcontroller
+// over serial.
 //
 // Frame: "S" + one byte per slot + "\n", e.g. "SOOWD\n".
 //
@@ -10,144 +11,76 @@
 package main
 
 import (
-	"crypto/tls"
-	"crypto/x509"
-	"encoding/json"
 	"fmt"
 	"log"
-	"net"
-	"net/http"
 	"os"
 	"strings"
 	"time"
+
+	"gopkg.in/yaml.v3"
 )
 
-const (
-	saDir       = "/var/run/secrets/kubernetes.io/serviceaccount"
-	locateLabel = "homelab.io/locate"
-	tick        = 2 * time.Second
-)
+const tick = 2 * time.Second
 
-type condition struct{ Type, Status string }
-
-type node struct {
-	Metadata struct {
-		Name   string
-		Labels map[string]string
-	}
-	Status struct{ Conditions []condition }
+// Source reports the state of each target: 'O', 'W', 'D' or 'L'. A target it
+// leaves out shows red. An error skips the frame, so a source that stays broken
+// trips the firmware watchdog (slow amber on every U).
+type Source interface {
+	States(targets []string) (map[string]byte, error)
 }
 
-type lhNode struct {
-	Metadata struct{ Name string }
-	Status   struct {
-		Conditions []condition
-		DiskStatus map[string]struct{ Conditions []condition }
-	}
+type config struct {
+	Source string   // kubernetes (default) | ping | http
+	Device string   // serial port, default /dev/rack-led
+	Slots  []string // one per U, top to bottom: a node name, host[:port] or URL; "-" for nothing
 }
 
-func status(cs []condition, t string) string {
-	for _, c := range cs {
-		if c.Type == t {
-			return c.Status
+// loadConfig reads the YAML file named by CONFIG (if set), then lets the
+// SOURCE, DEVICE and SLOTS (comma-separated) environment variables override it.
+func loadConfig(getenv func(string) string, readFile func(string) ([]byte, error)) (config, error) {
+	var c config
+	if path := getenv("CONFIG"); path != "" {
+		b, err := readFile(path)
+		if err != nil {
+			return c, err
 		}
-	}
-	return ""
-}
-
-// slotState decides one LED. Locate wins over everything so you can find a dead node.
-func slotState(n *node, lh *lhNode) byte {
-	if n == nil {
-		return 'D'
-	}
-	if n.Metadata.Labels[locateLabel] == "true" {
-		return 'L'
-	}
-	if status(n.Status.Conditions, "Ready") != "True" {
-		return 'D'
-	}
-	for _, p := range []string{"DiskPressure", "MemoryPressure", "PIDPressure"} {
-		if status(n.Status.Conditions, p) == "True" {
-			return 'W'
+		var f struct {
+			Source, Device string
+			Slots          []*string // pointers: yaml.v3 drops null items from a []string, shifting every U below
 		}
-	}
-	if lh != nil {
-		for _, t := range []string{"Ready", "Schedulable"} {
-			if status(lh.Status.Conditions, t) != "True" {
-				return 'W'
+		if err := yaml.Unmarshal(b, &f); err != nil {
+			return c, fmt.Errorf("%s: %w", path, err)
+		}
+		c.Source, c.Device = f.Source, f.Device
+		for _, s := range f.Slots {
+			if s == nil {
+				s = new(string)
 			}
-		}
-		for _, d := range lh.Status.DiskStatus {
-			for _, c := range d.Conditions {
-				if c.Status != "True" {
-					return 'W'
-				}
-			}
+			c.Slots = append(c.Slots, *s)
 		}
 	}
-	return 'O'
+	if v := getenv("SOURCE"); v != "" {
+		c.Source = v
+	}
+	if v := getenv("DEVICE"); v != "" {
+		c.Device = v
+	}
+	if v := getenv("SLOTS"); v != "" {
+		c.Slots = strings.Split(v, ",")
+	}
+	if c.Source == "" {
+		c.Source = "kubernetes"
+	}
+	if c.Device == "" {
+		c.Device = "/dev/rack-led"
+	}
+	var err error
+	c.Slots, err = normSlots(c.Slots)
+	return c, err
 }
 
-func frame(slots []string, nodes map[string]*node, lh map[string]*lhNode) []byte {
-	b := []byte{'S'}
-	for _, s := range slots {
-		if s == "-" || s == "" {
-			b = append(b, '-')
-			continue
-		}
-		b = append(b, slotState(nodes[s], lh[s]))
-	}
-	return append(b, '\n')
-}
-
-type kube struct {
-	base string
-	http *http.Client
-}
-
-func newKube() (*kube, error) {
-	ca, err := os.ReadFile(saDir + "/ca.crt")
-	if err != nil {
-		return nil, err
-	}
-	pool := x509.NewCertPool()
-	if !pool.AppendCertsFromPEM(ca) {
-		return nil, fmt.Errorf("no certificates in %s/ca.crt", saDir)
-	}
-	// 3 s per call: two calls plus the 2 s tick stay inside the firmware's 10 s watchdog
-	return &kube{
-		base: "https://" + net.JoinHostPort(os.Getenv("KUBERNETES_SERVICE_HOST"), os.Getenv("KUBERNETES_SERVICE_PORT")),
-		http: &http.Client{Timeout: 3 * time.Second, Transport: &http.Transport{TLSClientConfig: &tls.Config{RootCAs: pool}}},
-	}, nil
-}
-
-// list GETs a collection; a 404 (e.g. Longhorn not installed) yields no items.
-func list[T any](k *kube, path string) ([]T, error) {
-	token, err := os.ReadFile(saDir + "/token") // re-read: projected tokens rotate
-	if err != nil {
-		return nil, err
-	}
-	req, _ := http.NewRequest(http.MethodGet, k.base+path, nil)
-	req.Header.Set("Authorization", "Bearer "+strings.TrimSpace(string(token)))
-	resp, err := k.http.Do(req)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode == http.StatusNotFound {
-		return nil, nil
-	}
-	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("GET %s: %s", path, resp.Status)
-	}
-	var out struct{ Items []T }
-	err = json.NewDecoder(resp.Body).Decode(&out)
-	return out.Items, err
-}
-
-// parseSlots reads RACK_LED_SLOTS: one entry per U, top to bottom, "-" for a U without a node.
-func parseSlots(env string) ([]string, error) {
-	slots := strings.Split(env, ",")
+// normSlots trims every entry and turns blanks into "-" (a U with nothing to show).
+func normSlots(slots []string) ([]string, error) {
 	named := 0
 	for i := range slots {
 		slots[i] = strings.TrimSpace(slots[i])
@@ -159,53 +92,77 @@ func parseSlots(env string) ([]string, error) {
 		}
 	}
 	if named == 0 {
-		return nil, fmt.Errorf("SLOTS names no node (set rack_led_slots): %q", env)
+		return nil, fmt.Errorf("no slot names a device: set SLOTS or slots in the CONFIG file (%q)", slots)
 	}
 	return slots, nil
 }
 
+// targets lists the slots that name something, once each.
+func targets(slots []string) []string {
+	var out []string
+	seen := map[string]bool{}
+	for _, s := range slots {
+		if s != "-" && !seen[s] {
+			seen[s] = true
+			out = append(out, s)
+		}
+	}
+	return out
+}
+
+func frame(slots []string, states map[string]byte) []byte {
+	b := []byte{'S'}
+	for _, s := range slots {
+		st, ok := states[s]
+		switch {
+		case s == "-":
+			st = '-'
+		case !ok:
+			st = 'D'
+		}
+		b = append(b, st)
+	}
+	return append(b, '\n')
+}
+
+func newSource(name string, slots []string) (Source, error) {
+	switch name {
+	case "kubernetes":
+		return newKube()
+	case "ping":
+		return newPing(), nil
+	case "http":
+		return newHTTP(slots)
+	}
+	return nil, fmt.Errorf("unknown source %q (kubernetes, ping or http)", name)
+}
+
 func main() {
-	slots, err := parseSlots(os.Getenv("SLOTS"))
+	cfg, err := loadConfig(os.Getenv, os.ReadFile)
 	if err != nil {
 		log.Fatal(err)
 	}
-	dev := os.Getenv("DEVICE")
-	if dev == "" {
-		dev = "/dev/rack-led"
-	}
-	port, err := openSerial(dev)
+	src, err := newSource(cfg.Source, cfg.Slots)
 	if err != nil {
-		log.Fatalf("open %s: %v", dev, err)
+		log.Fatalf("%s source: %v", cfg.Source, err)
 	}
-	k, err := newKube()
+	port, err := openSerial(cfg.Device)
 	if err != nil {
-		log.Fatalf("kubernetes client: %v", err)
+		log.Fatalf("open %s: %v", cfg.Device, err)
 	}
-	log.Printf("driving %d slots on %s", len(slots), dev)
+	log.Printf("driving %d slots on %s from %s", len(cfg.Slots), cfg.Device, cfg.Source)
 
-	lh := map[string]*lhNode{} // last good Longhorn snapshot: a failed call keeps it
+	ts := targets(cfg.Slots)
 	for ; ; time.Sleep(tick) {
-		ns, err := list[node](k, "/api/v1/nodes?resourceVersion=0") // served from the API server cache
+		states, err := src.States(ts)
 		if err != nil {
 			// Skip the frame: the firmware watchdog turns the rack amber if this persists.
-			log.Printf("list nodes: %v", err)
+			log.Printf("%s: %v", cfg.Source, err)
 			continue
 		}
-		nodes := map[string]*node{}
-		for i := range ns {
-			nodes[ns[i].Metadata.Name] = &ns[i]
-		}
-		if lhs, err := list[lhNode](k, "/apis/longhorn.io/v1beta2/namespaces/longhorn-system/nodes?resourceVersion=0"); err != nil {
-			log.Printf("list longhorn nodes (keeping the last state): %v", err)
-		} else {
-			lh = map[string]*lhNode{}
-			for i := range lhs {
-				lh[lhs[i].Metadata.Name] = &lhs[i]
-			}
-		}
 		port.SetWriteDeadline(time.Now().Add(2 * time.Second)) // a hung board must not stall the loop
-		if _, err := port.Write(frame(slots, nodes, lh)); err != nil {
-			log.Fatalf("write %s: %v", dev, err) // unplugged or stuck: let Kubernetes restart us
+		if _, err := port.Write(frame(cfg.Slots, states)); err != nil {
+			log.Fatalf("write %s: %v", cfg.Device, err) // unplugged or stuck: let systemd/Kubernetes restart us
 		}
 	}
 }
