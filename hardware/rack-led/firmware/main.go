@@ -22,7 +22,7 @@ import (
 
 	"tinygo.org/x/drivers/ws2812"
 
-	"github.com/wolf-infra/printable-mini-rack/hardware/rack-led/firmware/layout"
+	"github.com/wolf-infra/hexden/hardware/rack-led/firmware/layout"
 )
 
 const (

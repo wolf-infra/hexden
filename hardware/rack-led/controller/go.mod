@@ -1,4 +1,4 @@
-module github.com/wolf-infra/printable-mini-rack/hardware/rack-led/controller
+module github.com/wolf-infra/hexden/hardware/rack-led/controller
 
 go 1.26.0
 

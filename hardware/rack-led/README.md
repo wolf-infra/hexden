@@ -1,4 +1,4 @@
-# Rack status LED
+# HexDen Light
 
 One microcontroller drives a single **4 mm 5 V WS2812B/SK6812-2020 strip** (120 LED/m or more).
 It slides into a printed carrier that drops into a slot on the inner face of the front-left
@@ -125,7 +125,7 @@ tells ModemManager to leave the port alone; ESP32 bridges are commented in it.
 docker run -d --name rack-led --restart unless-stopped \
   --device /dev/rack-led --group-add "$(getent group dialout | cut -d: -f3)" \
   -v /etc/rack-led.yaml:/rack-led.yaml:ro -e CONFIG=/rack-led.yaml \
-  ghcr.io/wolf-infra/printable-mini-rack/rack-led-controller:latest
+  ghcr.io/wolf-infra/hexden/rack-led-controller:latest
 ```
 
 **Or the bare binary** with systemd (Go 1.26+, no cgo; cross-compile from any machine):
@@ -135,7 +135,7 @@ cd controller && GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -o rack-led .   
 sudo install rack-led /usr/local/bin/
 sudo tee /etc/systemd/system/rack-led.service >/dev/null <<'EOF'
 [Unit]
-Description=Rack status LED
+Description=HexDen Light (rack status LED)
 After=network-online.target
 Wants=network-online.target
 

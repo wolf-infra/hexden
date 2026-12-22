@@ -1,4 +1,4 @@
-module github.com/wolf-infra/printable-mini-rack/hardware/rack-led/firmware
+module github.com/wolf-infra/hexden/hardware/rack-led/firmware
 
 go 1.26
 
