@@ -1,7 +1,7 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 
-import { type Part, FILAMENT_LABEL, byFilament } from '../../models/rack';
-import { RackStore } from '../../services/rack-store';
+import { type Part, FILAMENT_LABEL, byFilament } from '../../models/parts';
+import { type Colors } from '../../models/rack';
 
 /** Parts to print, grouped by filament, one STL button each. */
 @Component({
@@ -24,10 +24,10 @@ import { RackStore } from '../../services/rack-store';
                 <button
                   type="button"
                   class="btn"
-                  [disabled]="store.blocked() || busy().has(p.name)"
-                  [title]="store.blocked() ? 'Fix the problems listed first' : ''"
+                  [disabled]="blocked() || busy().has(p.name)"
+                  [title]="blocked() ? 'Fix the problems listed first' : ''"
                   [attr.aria-label]="'Download the STL: ' + p.name"
-                  (click)="download(p)"
+                  (click)="download.emit(p)"
                 >
                   {{ busy().has(p.name) ? '…' : 'STL' }}
                 </button>
@@ -40,11 +40,9 @@ import { RackStore } from '../../services/rack-store';
   `,
 })
 export class PartsComponent {
-  protected readonly store = inject(RackStore);
-  protected readonly busy = signal(new Set<string>());
   protected readonly groups = computed(() => {
-    const colors = this.store.state().colors as unknown as Record<string, string>;
-    return byFilament(this.store.parts()).map(([f, parts]) => ({
+    const colors = this.colors() as unknown as Record<string, string>;
+    return byFilament(this.parts()).map(([f, parts]) => ({
       f,
       parts,
       label: FILAMENT_LABEL[f],
@@ -52,14 +50,11 @@ export class PartsComponent {
       colour: f === 'any' ? null : colors[f] || '#F7F7F4',
     }));
   });
-
-  protected async download(p: Part): Promise<void> {
-    this.busy.update((b) => new Set(b).add(p.name));
-    await this.store.downloadPart(p);
-    this.busy.update((b) => {
-      const n = new Set(b);
-      n.delete(p.name);
-      return n;
-    });
-  }
+  readonly parts = input.required<Part[]>();
+  readonly colors = input.required<Colors>();
+  /** The configuration won't print: no downloads. */
+  readonly blocked = input.required<boolean>();
+  /** Parts being rendered for a download. */
+  readonly busy = input.required<ReadonlySet<string>>();
+  readonly download = output<Part>();
 }

@@ -78,7 +78,10 @@
           "options": {
             "tsConfig": "tsconfig.spec.json",
             "coverageReporters": ["text", "lcov", "html", "json-summary", "json"],
-            "coverageInclude": ["src/app/features/configurator/models/**/*.ts"],
+            "coverageInclude": [
+              "src/app/features/configurator/models/**/*.ts",
+              "src/app/features/configurator/services/{rack-store,render,parts-export}.ts"
+            ],
             "coverageThresholds": {
               "lines": 80,
               "branches": 70,

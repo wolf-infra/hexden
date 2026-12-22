@@ -33,9 +33,9 @@
               [id]="'add-' + c.k"
               draggable="true"
               title="Click to add, or drag onto a U"
-              (click)="store.addDevice(c.k)"
-              (dragstart)="store.startDrag($event, { kind: 'device', k: c.k })"
-              (dragend)="store.endDrag()"
+              (click)="add.emit(c.k)"
+              (dragstart)="dragStarted.emit({ event: $event, drag: { kind: 'device', k: c.k } })"
+              (dragend)="dragEnded.emit()"
             >
               <span class="icon">
                 <svg

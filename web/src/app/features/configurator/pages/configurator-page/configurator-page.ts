@@ -10,15 +10,21 @@ import {
   viewChild,
 } from '@angular/core';
 
-import { GROUPS, issueCount, usedU } from '../../models/rack';
+import { type Drag } from '../../models/edits';
+import { type OptionKey, type RackState, usedU } from '../../models/rack';
+import { RACK_VIEWER } from '../../models/rack-viewer';
+import { GROUPS } from '../../models/scad';
+import { issueCount } from '../../models/validation';
+import { PartsExportService } from '../../services/parts-export';
 import { RackStore } from '../../services/rack-store';
+import { RenderService } from '../../services/render';
 import { type View, ViewerService } from '../../services/viewer';
 import { InspectorComponent } from '../../components/inspector/inspector';
 import { IssueListComponent } from '../../components/issue-list/issue-list';
 import { OptionsComponent } from '../../components/options/options';
 import { PartsComponent } from '../../components/parts/parts';
 import { PickerComponent } from '../../components/picker/picker';
-import { StackComponent } from '../../components/stack/stack';
+import { type DragStart, StackComponent } from '../../components/stack/stack';
 
 /** The rack configurator: stack on the left, the 3D stage, options or the selected U on the right. */
 @Component({
@@ -31,7 +37,13 @@ import { StackComponent } from '../../components/stack/stack';
     PickerComponent,
     StackComponent,
   ],
-  providers: [RackStore, ViewerService],
+  providers: [
+    RackStore,
+    RenderService,
+    PartsExportService,
+    ViewerService,
+    { provide: RACK_VIEWER, useExisting: ViewerService },
+  ],
   host: { '(window:keydown)': 'onKey($event)' },
   templateUrl: './configurator-page.html',
 })
@@ -40,6 +52,10 @@ export class ConfiguratorPageComponent {
   private readonly picker = viewChild.required(PickerComponent);
   private readonly viewer = inject(ViewerService);
   protected readonly store = inject(RackStore);
+  protected readonly render = inject(RenderService);
+  protected readonly exporter = inject(PartsExportService);
+  /** What is being dragged onto the stack: a catalogue card or a U. */
+  protected readonly dragging = signal<Drag | null>(null);
   protected readonly groups = GROUPS;
   protected readonly views: [View, string][] = [
     ['iso', '3D'],
@@ -64,9 +80,10 @@ export class ConfiguratorPageComponent {
 
   constructor() {
     effect(() => this.viewer.recolor(this.store.state().colors));
+    effect(() => this.viewer.highlight(this.store.band()));
     afterNextRender(() => {
       this.viewer.attach(this.canvas().nativeElement, (z) => this.store.pickAt(z));
-      this.store.start();
+      this.render.start();
     });
     inject(DestroyRef).onDestroy(() => this.viewer.destroy());
   }
@@ -134,7 +151,7 @@ export class ConfiguratorPageComponent {
     const f = input.files?.[0];
     if (!f) return;
     if (f.size > 200 * 1024) {
-      this.store.modelErrors.set([
+      this.render.modelErrors.set([
         `${f.name} is ${Math.round(f.size / 1024)} KB: the logo SVG must be under 200 KB.`,
       ]);
       input.value = '';
@@ -150,6 +167,27 @@ export class ConfiguratorPageComponent {
 
   protected undoToast(): void {
     this.store.undo();
-    this.store.toast.set(null);
+    this.store.hideToast();
+  }
+
+  protected edit(fn: (s: RackState) => void): void {
+    this.store.update(fn);
+  }
+
+  protected setOption(e: { key: OptionKey; value: unknown }): void {
+    this.store.setOption(e.key, e.value);
+  }
+
+  protected dragStart({ event, drag }: DragStart): void {
+    this.dragging.set(drag);
+    if (!event.dataTransfer) return;
+    event.dataTransfer.effectAllowed = 'move';
+    event.dataTransfer.setData('text/plain', JSON.stringify(drag));
+    document.body.classList.add('dragging', `drag-z${drag.kind === 'zone' ? drag.z : 0}`);
+  }
+
+  protected dragEnd(): void {
+    this.dragging.set(null);
+    document.body.classList.remove('dragging', 'drag-z0', 'drag-z1', 'drag-z2');
   }
 }

@@ -1,11 +1,11 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 
 import { SegComponent, type SegOption } from '../../../../shared/components/seg/seg';
+import { DEVICES, SHORT } from '../../models/catalogue';
+import * as edits from '../../models/edits';
+import { BACK_HELP } from '../../models/labels';
 import {
   type RackState,
-  BACK_HELP,
-  DEVICES,
-  SHORT,
   dims,
   hasTag,
   hostname,
@@ -16,7 +16,7 @@ import {
   span,
   tagName,
 } from '../../models/rack';
-import { RackStore } from '../../services/rack-store';
+import { type Issue } from '../../models/validation';
 import { IssueListComponent } from '../issue-list/issue-list';
 
 const BACKS: SegOption[] = [
@@ -40,14 +40,13 @@ const PORTS: SegOption[] = [
   templateUrl: './inspector.html',
 })
 export class InspectorComponent {
-  protected readonly store = inject(RackStore);
   protected readonly devices = Object.entries(DEVICES);
   protected readonly backs = BACKS;
   protected readonly ports = PORTS;
   protected readonly backHelp = BACK_HELP;
   protected readonly vm = computed(() => {
-    const s = this.store.state(),
-      i = this.store.selected();
+    const s = this.rack(),
+      i = this.selected();
     if (i === null || !s.rows[i]) return null;
     const r = s.rows[i],
       [f, m, b] = r,
@@ -63,7 +62,7 @@ export class InspectorComponent {
       last: i + 1 >= s.rows.length,
       title: `${n > 1 ? `U${k + 1}–${k + n}` : `U${k + 1}`} · ${f[0] === 'empty' ? 'empty' : tagName(s, i) || SHORT[f[0]]}`,
       meta: dev ? `${DEVICES[f[0]]} · ${n}U · ${dims(s, f[0])[1]} mm deep` : DEVICES[f[0]],
-      issues: this.store.issues().filter((x) => x.i === i),
+      issues: this.issues().filter((x) => x.i === i),
       tag: hasTag(s, f[0]) ? tagName(s, i) : null,
       middles: (dev
         ? wide
@@ -82,55 +81,49 @@ export class InspectorComponent {
         : 'Behind a panel: power bricks and the controller, or cables.',
     };
   });
+  readonly rack = input.required<RackState>();
+  readonly selected = input.required<number | null>();
+  readonly issues = input.required<Issue[]>();
+  /** A change to the selected U, applied by the page to a copy of the state. */
+  readonly edit = output<(s: RackState) => void>();
+  readonly selectRow = output<number>();
+  readonly deselect = output<void>();
+  readonly duplicate = output<number>();
+  readonly clear = output<number>();
+  readonly fix = output<Issue>();
 
-  protected edit(fn: (s: RackState, i: number) => void): void {
-    const i = this.store.selected();
-    if (i !== null) this.store.update((s) => fn(s, i));
+  protected setFront(k: string): void {
+    this.apply((s, i) => edits.setFront(s, i, k));
   }
 
   protected setHost(input: HTMLInputElement): void {
     const v = (input.value = hostname(input.value));
-    this.edit((s, i) => {
-      s.rows[i][0][1] = v;
-    });
+    this.apply((s, i) => edits.setHostname(s, i, v));
   }
 
   protected setMiddle(v: string | number): void {
-    this.edit((s, i) => {
-      s.rows[i][1] =
-        v === 'caddy'
-          ? [
-              'caddy',
-              Math.min(3, maxBricks(s)),
-              !s.rows.some((r) => ['shelf', 'caddy'].includes(r[1][0]) && r[1][2]),
-            ]
-          : v === 'shelf'
-            ? ['shelf', false, false]
-            : [String(v)];
-    });
+    this.apply((s, i) => edits.setMiddle(s, i, String(v)));
   }
 
   protected setMid(index: 1 | 2, v: number | boolean): void {
-    this.edit((s, i) => {
-      (s.rows[i][1] as unknown[])[index] = v;
-    });
+    this.apply((s, i) => edits.setMiddleArg(s, i, index, v));
   }
 
   protected setPorts(v: string | number): void {
-    this.edit((s, i) => {
-      s.rows[i][0][1] = Number(v);
-    });
+    this.apply((s, i) => edits.setPorts(s, i, Number(v)));
   }
 
   protected setBack(v: string | number): void {
-    this.edit((s, i) => {
-      s.rows[i][2] = [String(v)];
-    });
+    this.apply((s, i) => edits.setBack(s, i, String(v)));
   }
 
   protected step(d: 1 | -1): void {
-    const i = this.store.selected()!,
-      j = i + d;
-    if (j >= 0 && j < this.store.state().rows.length) this.store.select(j);
+    const j = this.selected()! + d;
+    if (j >= 0 && j < this.rack().rows.length) this.selectRow.emit(j);
+  }
+
+  private apply(fn: (s: RackState, i: number) => void): void {
+    const i = this.selected();
+    if (i !== null) this.edit.emit((s) => fn(s, i));
   }
 }

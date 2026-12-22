@@ -1,7 +1,9 @@
-import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { Component, computed, ElementRef, input, output, signal, viewChild } from '@angular/core';
 
-import { CATEGORIES, DEVICES, NOTE, deviceIcon, spanOf } from '../../models/rack';
-import { RackStore } from '../../services/rack-store';
+import { CATEGORIES, DEVICES, NOTE } from '../../models/catalogue';
+import { deviceIcon } from '../../models/labels';
+import { type RackState, spanOf } from '../../models/rack';
+import { type DragStart } from '../stack/stack';
 
 /** The device catalogue: a drawer beside the stack (not modal, so cards can be dragged onto it). */
 @Component({
@@ -11,7 +13,6 @@ import { RackStore } from '../../services/rack-store';
 export class PickerComponent {
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   private readonly search = viewChild.required<ElementRef<HTMLInputElement>>('search');
-  protected readonly store = inject(RackStore);
   protected readonly q = signal('');
   protected readonly cat = signal('all');
   protected readonly cats = [
@@ -19,7 +20,7 @@ export class PickerComponent {
     ...CATEGORIES,
   ];
   protected readonly sections = computed(() => {
-    const s = this.store.state(),
+    const s = this.rack(),
       q = this.q().trim().toLowerCase(),
       cat = this.cat();
     return CATEGORIES.filter(([c]) => cat === 'all' || c === cat)
@@ -37,6 +38,11 @@ export class PickerComponent {
       }))
       .filter((x) => x.cards.length);
   });
+  /** Card sizes and icons follow the rack (a custom device's height). */
+  readonly rack = input.required<RackState>();
+  readonly add = output<string>();
+  readonly dragStarted = output<DragStart>();
+  readonly dragEnded = output<void>();
 
   toggle(): void {
     const d = this.dialog().nativeElement;

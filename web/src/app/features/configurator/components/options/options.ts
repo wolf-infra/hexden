@@ -1,16 +1,10 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, input, output, signal } from '@angular/core';
 
 import { SegComponent, type SegOption } from '../../../../shared/components/seg/seg';
-import {
-  type Colors,
-  type Option,
-  type OptionKey,
-  type RackState,
-  SCHEMA,
-  summary,
-} from '../../models/rack';
-import { RackStore } from '../../services/rack-store';
+import { summary } from '../../models/labels';
+import { type Colors, type OptionKey, type RackState } from '../../models/rack';
+import { type Option, SCHEMA } from '../../models/schema';
 
 interface Field {
   key: OptionKey;
@@ -70,7 +64,6 @@ function field(o: Option, s: RackState): Field {
   templateUrl: './options.html',
 })
 export class OptionsComponent {
-  protected readonly store = inject(RackStore);
   protected readonly colorKeys: [keyof Colors, string][] = [
     ['frame', 'Frame'],
     ['panel', 'Panels'],
@@ -81,7 +74,7 @@ export class OptionsComponent {
   protected readonly openGroups = new Set(GROUPS.filter((g) => g.open).map((g) => g.group));
   protected readonly openFine = new Set<string>();
   protected readonly groups = computed(() => {
-    const s = this.store.state();
+    const s = this.rack();
     return GROUPS.map((g) => {
       const shown = g.items.filter((o) => !o.when || o.when(s));
       return {
@@ -92,9 +85,14 @@ export class OptionsComponent {
       };
     });
   });
+  readonly rack = input.required<RackState>();
+  readonly option = output<{ key: OptionKey; value: unknown }>();
+  /** A change the options can't name with a key and a value (one axis of a vector). */
+  readonly edit = output<(s: RackState) => void>();
+  readonly color = output<{ key: keyof Colors; value: string }>();
 
   protected set(key: OptionKey, value: unknown): void {
-    this.store.setOption(key, value);
+    this.option.emit({ key, value });
   }
 
   protected setNumber(f: Field, raw: string): void {
@@ -113,19 +111,13 @@ export class OptionsComponent {
   }
 
   protected setVec(f: Field, n: number, raw: string): void {
-    this.store.update((s) => {
+    this.edit.emit((s) => {
       (s as unknown as Record<string, number[]>)[f.key][n] = Number(raw);
     });
   }
 
-  /** Colours only repaint the 3D view: no OpenSCAD run, no undo step of their own (as in the site). */
-  protected setColor(k: keyof Colors, v: string): void {
-    this.store.update(
-      (s) => {
-        s.colors[k] = v;
-      },
-      { record: false, render: false },
-    );
+  protected setColor(key: keyof Colors, value: string): void {
+    this.color.emit({ key, value });
   }
 
   protected toggle(set: Set<string>, g: string, open: boolean): void {

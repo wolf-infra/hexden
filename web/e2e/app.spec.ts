@@ -19,3 +19,21 @@ test('loads, adds a device, and the issue count updates', async ({ page }) => {
   await page.locator('#undo').click();
   await expect(page.locator('#issue-count')).toBeHidden();
 });
+
+test('edits a U in the inspector, fixes the issue, and drags a U', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#cell-0-0').click(); // the bottom U: an HP Mini
+  await expect(page.locator('app-inspector h2')).toHaveText('U1 · node-01');
+
+  await page.locator('#ins-backz-2').click(); // a solid cover behind a PC traps its air
+  await expect(page.locator('#issue-count')).toHaveText('1 problem');
+  await page.locator('app-inspector').getByRole('button', { name: 'Fix' }).click();
+  await expect(page.locator('#issue-count')).toBeHidden();
+
+  await page.locator('#ins-back').click();
+  await expect(page.locator('#rack-view')).toBeVisible();
+
+  await page.locator('#u-4').dragTo(page.locator('#u-0')); // the switch to the bottom
+  await expect(page.locator('#toast')).toContainText('Moved TL-SG108E from U5 to U1');
+  await expect(page.locator('#cell-0-0')).toContainText('TL-SG108E');
+});
