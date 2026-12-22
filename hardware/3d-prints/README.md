@@ -69,7 +69,7 @@ shelf (with dividers for the two-up entries). Up to 35 mm high is 1U, up to 80 m
 | `slots` | Per U, bottom to top: `[front, middle, back]`. Front: a device with its hostname, `["keystone", ports]`, `["brush"]`, `["fan", 80\|92\|120]`, `["open-shelf", n]`, `["drawer", n]`, `["blank"]`, `["none"]`. Middle: `["rails"]`, `["shelf", bay, cradle]`, `["caddy", bricks, cradle]`, `["tray", lip]`, `["drawer"]`, `["none"]`. Back: `["vent"]`, `["slots"]`, `["solid"]`, `["switch"]`, `["open"]`. Empty: built from `layout` with the defaults |
 | `rack_u` | Any height. 8 → 4U + 4U pieces, 6 → 3 + 3, 10 → 4 + 3 + 3 |
 | `pattern` | Vent cell shape: `hex`, `circle`, `slot`, `louvre`, `diamond`, `flute` (shallow vertical grooves, slots in the groove floors); size `hex_d`, open area `fade_cut` |
-| `front_screws` | `middle` (2 per faceplate, the middle hole each side) or `outer` (4) |
+| `front_screws` | `middle` (2 per faceplate, the middle hole each side) or `outer` (4). Use `outer` from 8U up: two screws in line hold a plate but add no racking stiffness, four tie each U into a square (square nuts only) |
 | `nut_shape` | `square` (DIN 557, default) or `hex` (see [Hex nuts](#hex-nuts)) |
 | `window_style` | `open` window over each device, or a honeycomb `grill` |
 | `nameplates` | Pocket for `nameplate.scad` + a 5 mm status-LED lens beside each window (`window_align`) |
