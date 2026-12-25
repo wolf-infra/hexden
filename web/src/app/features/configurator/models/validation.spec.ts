@@ -39,8 +39,8 @@ describe('validate', () => {
     s.rows[5][1] = ['caddy', 4, true];
     s.rack_d = 160;
     const msgs = validate(s).map((x) => x.msg);
-    expect(msgs).toContain('NUC is narrow: it sits on a shelf.');
-    expect(msgs).toContain('The switch tray at the back runs into NUC.');
+    expect(msgs).toContain('NUC tall is narrow: it sits on a shelf.');
+    expect(msgs).toContain('The switch tray at the back runs into NUC tall.');
     expect(msgs.some((m) => m.startsWith('HP Mini is 175 mm deep'))).toBe(true);
     expect(msgs).toContain("4 bricks don't fit this width: 3 at most.");
   });

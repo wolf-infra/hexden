@@ -37,3 +37,20 @@ test('edits a U in the inspector, fixes the issue, and drags a U', async ({ page
   await expect(page.locator('#toast')).toContainText('Moved TL-SG108E from U5 to U1');
   await expect(page.locator('#cell-0-0')).toContainText('TL-SG108E');
 });
+
+test('offers the model catalogue and the new panels', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Add a device' }).click();
+  await expect(page.locator('#add-lite8-poe')).toContainText('163.7 × 99.6 × 31.7 mm');
+  await expect(page.locator('#add-drawer')).toBeVisible();
+  await page.locator('#picker-q').fill('mikrotik');
+  await expect(page.locator('#add-hex')).toBeVisible();
+  await expect(page.locator('#add-hp-mini')).toBeHidden();
+  await page.keyboard.press('Escape');
+
+  await page.locator('#cell-0-0').click();
+  await page.locator('#ins-front').selectOption('fan');
+  await expect(page.locator('#cell-0-0')).toContainText('Fan panel');
+  await page.locator('#ins-fan-1').click(); // one 92 mm fan: 3U
+  await expect(page.locator('#cell-0-0')).toContainText('92 mm');
+});

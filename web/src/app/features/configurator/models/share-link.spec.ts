@@ -1,3 +1,4 @@
+import { partsList } from './parts';
 import { type RackState, usedU } from './rack';
 import { scadParams } from './scad';
 import { decodeLink, encodeLink, initialState, linkSearch } from './share-link';
@@ -7,6 +8,7 @@ import site from './site-links.json';
 // site-links.json comes from running site/app.js itself (scripts/site-links.mjs).
 const issues = (s: RackState) => validate(s).map((x) => [x.level, x.i, x.zone, x.msg]);
 const open = (c: string) => initialState(`?c=${encodeURIComponent(c)}`);
+const parts = (s: RackState) => partsList(s).map((p) => [p.name, p.qty, p.params]);
 
 describe('share links (same format as site/app.js)', () => {
   it('encodes the defaults exactly as the site does', () => {
@@ -14,6 +16,22 @@ describe('share links (same format as site/app.js)', () => {
     expect(encodeLink(s)).toBe(site.defaultLink);
     expect(issues(s)).toEqual(site.defaultIssues);
     expect(scadParams(s)).toEqual(site.defaultParams);
+    expect(parts(s)).toEqual(site.defaultParts);
+  });
+
+  it('matches the site on every catalogue device, panel and check, fixes included', () => {
+    const s = open(site.catalogueLink);
+    expect(encodeLink(s)).toBe(site.catalogueLink);
+    expect(issues(s)).toEqual(site.catalogueIssues);
+    expect(scadParams(s)).toEqual(site.catalogueParams);
+    expect(parts(s)).toEqual(site.catalogueParts);
+    const fixed = validate(s).map((x) => {
+      if (!x.fix) return null;
+      const c = structuredClone(s);
+      x.fix(c);
+      return encodeLink(c);
+    });
+    expect(fixed).toEqual(site.catalogueFixes);
   });
 
   it('round-trips a link made by the site, non-ASCII text included', () => {

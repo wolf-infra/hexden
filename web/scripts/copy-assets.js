@@ -1,6 +1,8 @@
 // Copies what the OpenSCAD worker loads at run time into public/ (gitignored), like
 // .github/workflows/pages.yml does for site/: the .scad model from the repo, openscad.js
-// (WebAssembly inlined) from node_modules, and the logo font from the system.
+// (WebAssembly inlined) from node_modules, and the logo font from the system. It writes the
+// device catalogue from the model first (scripts/catalogue.js).
+import './catalogue.js';
 import { copyFileSync, existsSync, mkdirSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';

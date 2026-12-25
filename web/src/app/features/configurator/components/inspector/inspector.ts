@@ -1,7 +1,7 @@
 import { Component, computed, input, output } from '@angular/core';
 
 import { SegComponent, type SegOption } from '../../../../shared/components/seg/seg';
-import { DEVICES, SHORT } from '../../models/catalogue';
+import { CATALOGUE, DEVICES, SHORT } from '../../models/catalogue';
 import * as edits from '../../models/edits';
 import { BACK_HELP } from '../../models/labels';
 import {
@@ -31,6 +31,16 @@ const PORTS: SegOption[] = [
   [6, '6'],
   [8, '8 (4 + 4)'],
 ];
+const FANS: SegOption[] = [
+  [80, '2 × 80 mm (2U)'],
+  [92, '92 mm (3U)'],
+  [120, '120 mm (3U)'],
+];
+const HEIGHTS: SegOption[] = [
+  [1, '1U'],
+  [2, '2U'],
+  [3, '3U'],
+];
 
 /** The selected U's front, middle and back. */
 @Component({
@@ -40,9 +50,11 @@ const PORTS: SegOption[] = [
   templateUrl: './inspector.html',
 })
 export class InspectorComponent {
-  protected readonly devices = Object.entries(DEVICES);
+  protected readonly catalogue = CATALOGUE;
   protected readonly backs = BACKS;
   protected readonly ports = PORTS;
+  protected readonly fans = FANS;
+  protected readonly heights = HEIGHTS;
   protected readonly backHelp = BACK_HELP;
   protected readonly vm = computed(() => {
     const s = this.rack(),
@@ -68,17 +80,21 @@ export class InspectorComponent {
         ? wide
           ? [['rails', 'Rails']]
           : [['shelf', 'Shelf']]
-        : [
-            ['none', 'Nothing'],
-            ['caddy', 'Brick caddy'],
-            ['tray', 'Cable tray'],
-          ]) as SegOption[],
+        : f[0] === 'drawer'
+          ? [['drawer', 'Drawer box']]
+          : [
+              ['none', 'Nothing'],
+              ['caddy', 'Brick caddy'],
+              ['tray', 'Tray'],
+            ]) as SegOption[],
       bricks: Array.from({ length: maxBricks(s) + 1 }, (_, j): SegOption => [j, String(j)]),
       midHelp: dev
         ? wide
           ? `The ${SHORT[f[0]]} sits on the rails.`
           : 'The shelf can carry a power brick behind the device and the controller.'
-        : 'Behind a panel: power bricks and the controller, or cables.',
+        : f[0] === 'drawer'
+          ? 'The drawer box slides on plain rails.'
+          : 'Behind a panel: power bricks and the controller, cables, or a shelf.',
     };
   });
   readonly rack = input.required<RackState>();
@@ -109,8 +125,8 @@ export class InspectorComponent {
     this.apply((s, i) => edits.setMiddleArg(s, i, index, v));
   }
 
-  protected setPorts(v: string | number): void {
-    this.apply((s, i) => edits.setPorts(s, i, Number(v)));
+  protected setFrontArg(v: string | number): void {
+    this.apply((s, i) => edits.setFrontArg(s, i, Number(v)));
   }
 
   protected setBack(v: string | number): void {

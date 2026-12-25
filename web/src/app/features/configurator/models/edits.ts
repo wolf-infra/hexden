@@ -59,11 +59,13 @@ export function setHostname(s: RackState, i: number, name: string): void {
   s.rows[i][0][1] = hostname(name);
 }
 
-export function setPorts(s: RackState, i: number, ports: number): void {
-  s.rows[i][0][1] = ports;
+/** The front's number: keystone ports, fan size, or the U of an open shelf or drawer. */
+export function setFrontArg(s: RackState, i: number, v: number): void {
+  s.rows[i][0][1] = v;
 }
 
-/** A caddy gets as many bricks as fit (3 at most) and the controller if no other U has it. */
+/** A caddy gets as many bricks as fit (3 at most) and the controller if no other U has it;
+ * a tray behind an open shelf gets lips. */
 export function setMiddle(s: RackState, i: number, kind: string): void {
   s.rows[i][1] =
     kind === 'caddy'
@@ -74,10 +76,12 @@ export function setMiddle(s: RackState, i: number, kind: string): void {
         ]
       : kind === 'shelf'
         ? ['shelf', false, false]
-        : [kind];
+        : kind === 'tray'
+          ? ['tray', s.rows[i][0][0] === 'open-shelf']
+          : [kind];
 }
 
-/** The middle's arguments: 1 = bricks (caddy) or brick bay (shelf), 2 = controller cradle. */
+/** The middle's arguments: 1 = bricks (caddy), brick bay (shelf) or lips (tray), 2 = controller cradle. */
 export function setMiddleArg(s: RackState, i: number, index: 1 | 2, v: number | boolean): void {
   (s.rows[i][1] as unknown[])[index] = v;
 }

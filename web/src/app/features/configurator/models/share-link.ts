@@ -1,7 +1,7 @@
 // Share links: `?c=` is base64 of the UTF-8 JSON of the state, as site/app.js writes it.
 // A link is untrusted input: only known keys, each checked against its type.
 
-import { DEV, DEVICES, PANELS } from './catalogue';
+import { DEVICES, ITEMS, PANELS } from './catalogue';
 import { type RackState, type Row, defaultRow, hostname, isDevice, normalize } from './rack';
 import { OPTIONS } from './schema';
 
@@ -33,10 +33,13 @@ function defaults(): RackState {
 }
 
 const ZONES = [
-  ['keystone', 'blank', 'empty', ...Object.keys(DEV), 'custom'],
-  ['rails', 'shelf', 'caddy', 'tray', 'none'],
+  Object.keys(ITEMS),
+  ['rails', 'shelf', 'caddy', 'tray', 'drawer', 'none'],
   ['vent', 'slots', 'solid', 'switch', 'open'],
 ];
+/** v as a number if it is one of `list`, else `def`. */
+const oneOf = (v: unknown, list: number[], def: number) =>
+  list.includes(Number(v)) ? Number(v) : def;
 
 /** A shared link is untrusted input: take only known keys, each checked against its type. */
 export function loadLink(s: RackState, raw: unknown): void {
@@ -74,15 +77,21 @@ export function loadLink(s: RackState, raw: unknown): void {
       .slice(0, 24)
       .map(([f, m, b]): Row => [
         f[0] === 'keystone'
-          ? ['keystone', [4, 6, 8].includes(Number(f[1])) ? Number(f[1]) : 8]
-          : isDevice(f[0] as string)
-            ? [f[0] as string, hostname(f[1])]
-            : [f[0] as string],
+          ? ['keystone', oneOf(f[1], [4, 6, 8], 8)]
+          : f[0] === 'fan'
+            ? ['fan', oneOf(f[1], [80, 92, 120], 80)]
+            : ['open-shelf', 'drawer'].includes(f[0] as string)
+              ? [f[0] as string, oneOf(f[1], [1, 2, 3], 1)]
+              : isDevice(f[0] as string)
+                ? [f[0] as string, hostname(f[1])]
+                : [f[0] as string],
         m[0] === 'caddy'
           ? ['caddy', Math.max(0, Math.min(4, Math.round(Number(m[1]) || 0))), m[2] === true]
           : m[0] === 'shelf'
             ? ['shelf', m[1] === true, m[2] === true]
-            : [m[0] as string],
+            : m[0] === 'tray'
+              ? ['tray', m[1] === true]
+              : [m[0] as string],
         [b[0] as string],
       ]);
   } else if (Array.isArray(src['layout'])) fromLayout(s, src['layout']);

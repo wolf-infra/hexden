@@ -67,7 +67,31 @@ export function partsList(s: RackState): Part[] {
         keystone_ports: f[1],
       });
       if (s.led_strip) push('Light bar', 1, { part: 'light-bar' });
-    } else if (k === 'blank' || (k === 'empty' && s.fill_blanks))
+    } else if (k === 'brush') push('Brush panel (cable pass-through)', 1, { part: 'brush-panel' });
+    else if (k === 'fan')
+      for (let p = 0; p < span(s, r); p++)
+        push(`Fan panel, ${f[1]} mm: U ${p + 1} of ${span(s, r)}`, 1, {
+          part: 'fan-panel',
+          size: f[1],
+          piece: p,
+        });
+    else if (k === 'open-shelf')
+      for (let p = 0; p < span(s, r); p++)
+        push(
+          `Open shelf front, ${f[1]}U${span(s, r) > 1 ? `: U ${p + 1} of ${span(s, r)}` : ''}`,
+          1,
+          {
+            part: 'shelf-front',
+            units: f[1],
+            piece: p,
+          },
+        );
+    else if (k === 'drawer')
+      push(`Drawer, ${f[1]}U (front and box, print front down)`, 1, {
+        part: 'drawer',
+        units: f[1],
+      });
+    else if (k === 'blank' || (k === 'empty' && s.fill_blanks))
       push(i === topBlank ? 'Blank, 1U with logo (print face up)' : 'Blank, 1U', 1, {
         part: 'blank',
         logo: i === topBlank,
@@ -97,14 +121,21 @@ export function partsList(s: RackState): Part[] {
         { part: 'device-shelf', device: k, bay: !!m[1], cradle: !!m[2] },
       );
     }
+    if (['brush', 'fan', 'open-shelf'].includes(k) && s.led_strip)
+      push('Light bar', span(s, r), { part: 'light-bar' });
     if (m[0] === 'caddy' || m[0] === 'tray') rails('Tray rail', 'keystone');
+    if (m[0] === 'drawer') rails('Drawer rail (plain)', '');
     if (m[0] === 'caddy')
       push(
         `Brick caddy, ${m[1]} brick${m[1] === 1 ? '' : 's'}${m[2] ? ' + controller cradle' : ''}`,
         1,
         { part: 'brick-caddy', bricks: m[1], cradle: !!m[2] },
       );
-    if (m[0] === 'tray') push('Cable tray', 1, { part: 'cable-tray' });
+    if (m[0] === 'tray')
+      push(m[1] ? 'Shelf tray (lipped)' : 'Cable tray', 1, {
+        part: 'cable-tray',
+        tray_lip: !!m[1],
+      });
   });
   const { kit, tie } = frameRails(s);
   for (let j = 0; j < kit.length; j++) rails('Frame rail (ties the post joint)', '');
@@ -138,6 +169,10 @@ const FILAMENT: Record<Exclude<Filament, 'any'>, string[]> = {
     'device-front',
     'blank',
     'keystone-panel',
+    'brush-panel',
+    'fan-panel',
+    'shelf-front',
+    'drawer',
     'rear-cover',
     'side-panel',
     'top-plate',
