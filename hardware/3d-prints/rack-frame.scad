@@ -8,7 +8,8 @@
 //   side-panel    2 per piece (side = magnet|bolt; none = open frame)
 //   device-front  1 per device and U (device=..., piece=0.. for 2U devices)
 //   rail          2 per device + 2 pairs in the frame kit (right=true for the right; device= sets its stop)
-//   device-shelf  1 per narrow device (NUC, Pi, custom)
+//   device-shelf  1 per narrow device (NUC, Pi, switch, custom)
+//   brush-panel, fan-panel (size, piece), shelf-front (units, piece) + cable-tray (tray_lip), drawer (units)
 //   blank         1U (every plate is 1U)               switch-tray, rear-cover (slot), filter-retainer, foot
 //   cassette      4 front + 4 back per post piece (piece, back): the nuts ride inside the posts
 //   light-bar     1 per bezel faceplate (white)          name-tag  1 per bezel faceplate (white, name=...)
@@ -18,7 +19,7 @@
 //   openscad rack-frame.scad      # coloured preview of the whole rack
 include <rack-lib.scad>
 
-part = "assembly"; // [assembly, preview-frame, preview-plates, preview-sides, preview-rear, preview-fronts, preview-inserts, preview-rails, preview-devices, preview-hardware, post, cross-beam, side-beam, top-plate, base-plate, side-panel, device-front, rail, device-shelf, strip-carrier, hp-front, blank, switch-tray, rear-cover, filter-retainer, foot, cassette, light-bar, name-tag, keystone-panel, brick-caddy, cable-clip, fit-test]
+part = "assembly"; // [assembly, preview-frame, preview-plates, preview-sides, preview-rear, preview-fronts, preview-inserts, preview-rails, preview-devices, preview-hardware, post, cross-beam, side-beam, top-plate, base-plate, side-panel, device-front, rail, device-shelf, brush-panel, fan-panel, shelf-front, drawer, cable-tray, strip-carrier, hp-front, blank, switch-tray, rear-cover, filter-retainer, foot, cassette, light-bar, name-tag, keystone-panel, brick-caddy, cable-clip, fit-test]
 device = "hp-mini"; // device-front / rail / device-shelf: which device ("" = a frame-kit rail)
 piece = 0;         // post / side-panel / cassette: which piece, 0 = bottom; device-front: which U
 right = false;     // post, hp-ledge: right-hand version (mirrored)
@@ -35,6 +36,9 @@ bay = false;       // device-shelf: with a brick bay behind the device
 solid = false;     // rear-cover: no vents
 tie = false;       // rail: a tie only (web and end plates; frame rail behind a taller device)
 show_sides = true; // assembly: show the side panels
+size = 80;         // fan-panel: fan size (80, 92, 120)
+units = 1;         // shelf-front / drawer: height in U
+tray_lip = false;  // cable-tray: lips front and back (the open shelf's floor)
 
 colors = pick("classic", "graphite", "studio"); // [classic, inverse, stealth, graphite, studio] preview colours
 cream = colors == "classic" ? "#F3F1EC" : colors == "inverse" ? "#2E3135" : colors == "graphite" ? "#5A5E65" : colors == "studio" ? "#F3F1EC" : "#26282B";
@@ -53,14 +57,18 @@ else if (part == "side-panel") side_panel(segs[piece], piece);
 else if (part == "device-front") rotate([90, 0, 0]) device_front(device, piece);   // face down
 else if (part == "rail" && tie)   // a tie: the frame rail behind a taller device, web and end plates only
   m(right) translate([0, 0, -web_x]) rotate([0, -90, 0]) translate([0, -rail_y0, -z0]) rail(0, pc_lift, tie = true);
-else if (part == "cable-tray") translate([0, -rail_y0, 0]) tray_floor();   // on keystone rails (device="keystone")
+else if (part == "cable-tray") translate([0, -rail_y0, 0]) { if (tray_lip) lip_tray(); else tray_floor(); }   // on keystone rails (device="keystone")
+else if (part == "brush-panel") rotate([90, 0, 0]) brush_panel();                                // face down
+else if (part == "fan-panel") rotate([90, 0, 0]) split_u(fan_u(size), piece) fan_panel(size);   // face down, piece = which U
+else if (part == "shelf-front") rotate([90, 0, 0]) split_u(units, piece) shelf_front(units);
+else if (part == "drawer") rotate([90, 0, 0]) drawer(units);                                    // front down, box up
 else if (part == "rail" && device == "keystone")   // shelf rails with tray pins: brick caddy, cable tray
   m(right) translate([0, 0, -web_x]) rotate([0, -90, 0]) translate([0, -rail_y0, -z0]) rail(0, pc_lift, undef, true);
 else if (part == "rail") let(d = device == "" ? undef : device(device))   // printed lying on the web's flat outer face
   m(right) translate([0, 0, -web_x]) rotate([0, -90, 0]) translate([0, -rail_y0, -z0]) rail(0, is_undef(d) ? pc_lift : dev_rest(d), is_undef(d) || !dev_wide(d) ? undef : plate_t + gap + d[1] + 0.5, !is_undef(d) && !dev_wide(d), is_undef(d) || !dev_wide(d) ? undef : d[0]);
 else if (part == "device-shelf") translate([0, -rail_y0, 0]) device_shelf(device, 0, bay, cradle);
-else if (part == "hp-front") hp_front();
-else if (part == "blank") blank(1, logo);
+else if (part == "hp-front") rotate([90, 0, 0]) hp_front();   // face down, like device-front
+else if (part == "blank") { if (logo) translate([0, 0, plate_t]) rotate([-90, 0, 0]) blank(1, true); else rotate([90, 0, 0]) blank(1); }   // face down; with the logo face up
 else if (part == "switch-tray") switch_tray();
 else if (part == "rear-cover") rotate([90, 0, 0]) rear_cover1(slot, solid);            // face down
 else if (part == "cassette") cassette(piece, back);
@@ -88,6 +96,15 @@ else if (part == "fit-test") {
   // the left end of an HP faceplate, face down: light bar slot + name tag pocket (insert_fit)
   translate([0, -80, 0]) intersection() { rotate([90, 0, 0]) device_front("hp-mini", 0); translate([-1, -u - 1, -1]) cube([px + 70, u + 2, 20]); }
   translate([100, -60, 0]) cap();   // corner cap: tests the counterbore fit with the beam
+  // magnet holes for the chosen magnets, 2.2 mm deep like the posts and panels: 5.0 / 5.1 / 5.2 (or
+  // 6.0 / 6.1 / 6.2); set magnet_d to the smallest one a magnet presses into and stays in
+  let(d0 = magnets == "5x2" ? 5 : 6) translate([30, -45, 0]) difference() {
+    linear_extrude(side_t) rrect([40, 16], 2);
+    for (k = [0 : 2]) {
+      translate([7 + k * 13, 10.5, side_t - magnet_h]) cylinder(d = d0 + k / 10, h = magnet_h + 1);
+      translate([7 + k * 13, 3.5, side_t - 0.6]) linear_extrude(1) text(str(d0, ".", k), size = 3, font = "Liberation Sans:style=Bold", halign = "center", valign = "center");
+    }
+  }
 }
 // Preview groups for the web configurator (one STL per colour)
 else if (part == "preview-frame") { posts(); frames(); logo_placed(); layout_logo(); caps_placed(); }
