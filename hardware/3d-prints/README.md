@@ -45,17 +45,31 @@ sends exists in the model (`site/check-params.py`).
 62 × M6 × 12 button head, 62 × M6 square nuts (78 with `front_screws = "outer"`), and 32 × 6 × 2 mm magnets if you use
 magnetic side panels (or 5 × 2 mm with `magnets = "5x2"`).
 
+## Devices and panels
+
+Every preset in `device()` (rack-lib.scad) carries its spec-sheet size and source. All of them
+fit the narrow 192 mm opening; a device wider than 172 mm sits on rails, the rest on a drop-in
+shelf (with dividers for the two-up entries). Up to 35 mm high is 1U, up to 80 mm 2U.
+
+| Category | Presets |
+|---|---|
+| Mini PCs | `hp-mini` (HP Elite/ProDesk G2–G9 Mini), `lenovo-tiny`, `dell-micro` (2U; wants the status strip off: 182 mm leaves no room for its carrier), `nuc`, `nuc-slim`, `beelink-ser`, `beelink-eq`, `minisforum-um`, `gmktec-g3` |
+| Single-board computers | `pi` (Pi 5/4 in the official case), `pi-x2`, `zimaboard`, `opi5` |
+| Switches and routers | `sg108e`, `sg105`, `gs308`, `gs305`, `flex-mini`, `lite8-poe`, `hex`, `crs305`, `beryl-ax` |
+| Storage | `hdd-35`, `ssd-25-x2` |
+| Panels | `keystone`, `brush` (printed fingers over a cable slot), `fan` (2 × 80 mm in 2U, or one 92 / 120 mm in 3U), `open-shelf` (open frame + lipped tray), `drawer` (1–3U box on plain rails), `blank` |
+
 ## Options (`rack-lib.scad`)
 
 | Option | Values |
 |---|---|
 | `printer` | `mega-pro` (210), `ender3` (220), `prusa-mk4` (250 × 210), `bambu` (256), `custom` + `custom_bed` |
 | `standard` | `narrow` (fits any bed from 210 mm), `10inch` (EIA 10-inch: 222.25 mm opening, 236.525 mm hole pitch, needs a 256 mm bed) or `custom` (`custom_w`) |
-| `layout` | Bottom to top: `hp-mini`, `lenovo-tiny`, `dell-micro`, `nuc`, `pi`, `custom` (+ `custom_device`), `["blank", n]`, `["empty", n]` |
-| `slots` | Per U, bottom to top: `[front, middle, back]`. Front: a device with its hostname, `["keystone", ports]`, `["blank"]`, `["none"]`. Middle: `["rails"]`, `["shelf", bay, cradle]`, `["caddy", bricks, cradle]`, `["tray"]`, `["none"]`. Back: `["vent"]`, `["slots"]`, `["solid"]`, `["switch"]`, `["open"]`. Empty: built from `layout` with the defaults |
+| `layout` | Bottom to top: any device below, `custom` (+ `custom_device`), `["blank", n]`, `["empty", n]` |
+| `slots` | Per U, bottom to top: `[front, middle, back]`. Front: a device with its hostname, `["keystone", ports]`, `["brush"]`, `["fan", 80\|92\|120]`, `["open-shelf", n]`, `["drawer", n]`, `["blank"]`, `["none"]`. Middle: `["rails"]`, `["shelf", bay, cradle]`, `["caddy", bricks, cradle]`, `["tray", lip]`, `["drawer"]`, `["none"]`. Back: `["vent"]`, `["slots"]`, `["solid"]`, `["switch"]`, `["open"]`. Empty: built from `layout` with the defaults |
 | `rack_u` | Any height. 8 → 4U + 4U pieces, 6 → 3 + 3, 10 → 4 + 3 + 3 |
 | `pattern` | Vent cell shape: `hex`, `circle`, `slot`, `louvre`, `diamond`, `flute` (shallow vertical grooves, slots in the groove floors); size `hex_d`, open area `fade_cut` |
-| `front_screws` | `middle` (2 per faceplate, the middle hole each side) or `outer` (4) |
+| `front_screws` | `middle` (2 per faceplate, the middle hole each side) or `outer` (4). Use `outer` from 8U up: two screws in line hold a plate but add no racking stiffness, four tie each U into a square (square nuts only) |
 | `nut_shape` | `square` (DIN 557, default) or `hex` (see [Hex nuts](#hex-nuts)) |
 | `window_style` | `open` window over each device, or a honeycomb `grill` |
 | `nameplates` | Pocket for `nameplate.scad` + a 5 mm status-LED lens beside each window (`window_align`) |
@@ -66,7 +80,7 @@ magnetic side panels (or 5 × 2 mm with `magnets = "5x2"`).
 | `side_vents` | `lower` (like R3), `all`, `none` |
 | `filters` | Clip-in retainers that hold a sheet of PC fan filter mesh (~0.5–1 mm) behind each vent |
 | `fan` | `base`: one 140 mm fan in the base plate, a filtered intake (positive pressure) |
-| `feet_h`, `feet_inset` | Feet under the base; 15–18 mm with a base fan. `feet_inset = 6` sets them back for a shadow gap. Each foot has a ribbed boss that presses into the base corner counterbore under the screw head (no glue). Print them in the panel colour |
+| `feet_h`, `feet_inset` | Feet under the base: 10 mm whenever the base plate has vents (with `feet_h = 0` they sit flat on the shelf), 15–18 mm with a base fan. `feet_inset = 6` sets them back for a shadow gap. Each foot has a ribbed boss that presses into the base corner counterbore under the screw head (no glue). Print them in the panel colour |
 | `rear` | `cover`: vented 1U covers on the rear posts, flush with the frame (the Minis exhaust through the vents; cable slots per `rear_slots`), or open |
 
 ### Hex nuts
@@ -79,7 +93,7 @@ faces keep it captive). The square default does not change. Hex nuts need
 would be under 2 mm, and the model refuses it.
 
 - **Not nyloc.** A nyloc nut is 6 mm thick and ISO 4033 ("style 2") is 5.7 mm. Neither fits
-  the 5.4 mm channel.
+  the 5.6 mm channel.
 - **Not thin nuts.** DIN 439 / ISO 4035 jam nuts (3.2 mm) fit, but they carry about half the
   thread.
 - **Not flange nuts.** The flange is too wide for the pocket.
@@ -95,11 +109,20 @@ behind the vents still help. Blow the Minis out twice a year.
 - **Faceplates, blanks and rear covers are all 1U** and print on the diagonal: a 2U device gets
   one plate per U. That makes them wide enough that the rack nuts sit inside the posts.
 - **Print the `fit-test` part first**: two post splice ends (one with a strip-carrier window), a
-  1U cassette, the left end of an HP faceplate and a corner cap. The nuts must press into the
+  1U cassette, the left end of an HP faceplate, a corner cap and a magnet coupon (holes 5.0 / 5.1 /
+  5.2 mm for `magnets = "5x2"`, 6.0 / 6.1 / 6.2 for 6 × 2). The nuts must press into the
   cassette and the cassette must slide into the channel; an M6 passes the rack hole; a magnet
-  presses into the post pocket; the light bar and name tag press into the faceplate; the cap
-  slides into a beam's counterbore. Tune `cas_pocket`, `nut_w` (`nut_af` for hex), `bolt_hole`, `magnet_d` and
+  presses into the post pocket (set `magnet_d` to the smallest coupon hole a magnet presses into); the light bar and name tag press into the faceplate; the cap
+  slides into a beam's counterbore. Tune `cas_pocket`, `nut_w` (`nut_af` for hex), `cas_gap`, `bolt_hole`, `magnet_d` and
   `insert_fit` in `rack-lib.scad` if not.
+- **Then one post and one full cassette:** print `post` `piece=0` and the matching `cassette`
+  (the longest, about 180 mm for 6U and 220 mm for 8U), load its nuts and slide it the whole length
+  of the channel. The 1U cassette in the fit test can't show a long stick binding on elephant foot
+  or a sagging channel roof. It should slide with a light push and no tool; if it binds, raise
+  `cas_gap` (0.3 mm a side by default) by 0.05 mm and print that pair again. The channel mouths
+  and the cassette tips have a 0.4 mm lead-in.
+- **Top and base plates on a 210 mm bed** (197.6 × 193.6 mm, about 3 mm from each edge): turn the
+  skirt off and print them without a brim, or the skirt runs off the bed.
 - **Posts** come out of `part="post"` already lying on their inner face, so they need no
   supports and the layers run along the post. Print `right=true` for the right-hand posts.
 - **Logo:** the raised logo and rim are the last 0.6 mm of the top plate. Add a filament change
@@ -140,7 +163,8 @@ each other, and stacking. CI also confirms the checks can catch a real collision
    the windows in the front-left post and push it down to lock, lower piece first.
 6. Side panels: press the magnets in with the panel face down on a flat surface, then set each
    panel in its recess. Keep one rule for polarity: every post magnet with the same pole out, every
-   panel magnet with the other, so any panel fits either side.
+   panel magnet with the other, so any panel fits either side. Two panels' magnets pull hard: if
+   one pulls out of its pocket, put it back with a drop of CA glue (superglue).
 7. Gear: rails and trays, then the faceplates from the front (they also keep the strip
    carriers in), rear covers from the back. Tighten snug plus 1/8 turn: more crushes the PETG under the head.
    Re-tighten every screw after the first warm week, PETG settles. The corner caps pry out with a
