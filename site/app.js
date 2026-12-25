@@ -24,7 +24,7 @@ const SCHEMA = [
     "mega-pro": "Anycubic Mega Pro (210 mm)", ender3: "Creality Ender 3 (220 mm)",
     "prusa-mk4": "Prusa MK4 (250 × 210 mm)", bambu: "Bambu Lab A1 / P1S / X1 (256 mm)", custom: "Custom bed" } },
   { key: "custom_bed", label: "Bed x, y, z (mm)", type: "vec3", def: [210, 210, 205], names: ["x", "y", "z"], when: (s) => s.printer === "custom" },
-  { key: "standard", label: "Rack width", type: "seg", def: "narrow", options: { narrow: "Narrow", custom: "Custom" },   // 10inch: hidden until its nut channel fits (ROADMAP)
+  { key: "standard", label: "Rack width", type: "seg", def: "narrow", options: { narrow: "Narrow", "10inch": "EIA 10-inch", custom: "Custom" },
     help: (s) => s.standard === "narrow" ? "192 mm opening: HP, Lenovo and Dell mini PCs, NUCs, a Pi, an 8-port switch. Prints on any bed from 210 mm."
       : s.standard === "10inch" ? "222 mm opening, standard 10-inch rack holes: fits 10-inch rack gear. Needs a 256 mm bed."
       : "Any opening: the site warns if the faceplates no longer fit your bed." },
@@ -60,6 +60,7 @@ const SCHEMA = [
   { key: "led_strip", label: "Status light strip (light bars)", type: "toggle", def: true },
   { key: "window_align", label: "Window side", type: "seg", def: "right", options: { left: "Left", right: "Right" }, when: (s) => s.nameplates, fine: true },
   { key: "front_screws", label: "Screws per faceplate", type: "seg", def: "middle", options: { middle: "2", outer: "4" }, fine: true },
+  { key: "nut_shape", label: "Nuts", type: "seg", def: "square", options: { square: "Square DIN 557", hex: "Hex ISO 4032" } },
   { key: "custom_device", label: "Custom device w, d, h (mm)", type: "vec3", def: [150, 150, 40], names: ["width", "depth", "height"],
     when: (s) => s.rows.some((r) => r[0][0] === "custom") },
   { key: "fill_blanks", label: "Empty U get a blank plate", type: "toggle", def: true },
@@ -182,6 +183,7 @@ function frameRails() {
 function validate() {
   const out = [];
   const add = (level, i, zone, msg, fix) => out.push({ level, i, zone, msg, fix });
+  if (state.nut_shape === "hex" && state.front_screws === "outer") add("error", null, null, "4 screws per faceplate need square nuts: hex pockets leave too thin a cassette web.", () => { state.front_screws = "middle"; });
   if (usedU() > state.rack_u) add("error", null, null, `The layout needs ${usedU()} U but the rack has ${state.rack_u} U: remove a device or raise the height.`);
   const room = state.rack_d - 37;   // faceplate to the rail stops at the back, about
   state.rows.forEach((r, i) => {

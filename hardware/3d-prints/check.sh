@@ -58,12 +58,24 @@ rear-cover|-D 'part="rear-cover"' -D 'slot=false'
 cassette-front|-D 'part="cassette"'
 cassette-back|-D 'part="cassette"' -D 'back=true' -D 'piece=1'
 fit-test|-D 'part="fit-test"'
+cassette-front-hex|-D 'part="cassette"' -D 'nut_shape="hex"'
+cassette-back-hex|-D 'part="cassette"' -D 'back=true' -D 'piece=1' -D 'nut_shape="hex"'
+fit-test-hex|-D 'part="fit-test"' -D 'nut_shape="hex"'
 light-bar|-D 'part="light-bar"'
 keystone-panel|-D 'part="keystone-panel"'
 brick-caddy|-D 'part="brick-caddy"'
 cable-clip|-D 'part="cable-clip"'
 strip-carrier|-D 'part="strip-carrier"'
 switch-front|-D 'part="device-front"' -D 'device="sg108e"'
+post-upper-10inch|-D 'part="post"' -D 'piece=1' -D 'standard="10inch"' -D 'printer="custom"' -D 'custom_bed=[256,256,256]'
+cassette-front-10inch|-D 'part="cassette"' -D 'standard="10inch"' -D 'printer="custom"' -D 'custom_bed=[256,256,256]'
+cassette-back-10inch|-D 'part="cassette"' -D 'back=true' -D 'piece=1' -D 'standard="10inch"' -D 'printer="custom"' -D 'custom_bed=[256,256,256]'
+cross-beam-10inch|-D 'part="cross-beam"' -D 'standard="10inch"' -D 'printer="custom"' -D 'custom_bed=[256,256,256]'
+hp-front-10inch|-D 'part="hp-front"' -D 'standard="10inch"' -D 'printer="custom"' -D 'custom_bed=[256,256,256]'
+fit-test-10inch|-D 'part="fit-test"' -D 'standard="10inch"' -D 'printer="custom"' -D 'custom_bed=[256,256,256]'
+cassette-front-10inch-hex|-D 'part="cassette"' -D 'nut_shape="hex"' -D 'standard="10inch"' -D 'printer="custom"' -D 'custom_bed=[256,256,256]'
+cassette-back-10inch-hex|-D 'part="cassette"' -D 'back=true' -D 'piece=1' -D 'nut_shape="hex"' -D 'standard="10inch"' -D 'printer="custom"' -D 'custom_bed=[256,256,256]'
+fit-test-10inch-hex|-D 'part="fit-test"' -D 'nut_shape="hex"' -D 'standard="10inch"' -D 'printer="custom"' -D 'custom_bed=[256,256,256]'
 name-tag|-D 'part="name-tag"' -D 'name="node-01"'
 EOF
   scad -D 'part="post"' -o "$OUT/bom.stl" rack-frame.scad 2>&1 | grep BOM || true
@@ -82,12 +94,24 @@ slots6='slots=[[["hp-mini","node-01"],["rails"],["vent"]],[["hp-mini","node-02"]
 for c in frame screws bricks devices parts joints; do check "6U slots $c" -D 'rack_u=6' -D "$slots6" -D "check=\"$c\""; done
 check "2U device over a splice" -D 'rack_u=6' -D 'led_strip=false' -D 'layout=[["blank",2],["dell-micro"]]' -D 'check="devices"'
 for c in frame screws bricks devices parts joints; do check "6U build $c" -D 'rack_u=6' -D "$six" -D 'switch_tray=false' -D 'rear="cover"' -D "check=\"$c\""; done
+for c in joints parts; do check "hex $c" -D 'nut_shape="hex"' -D "check=\"$c\""; done
+for c in frame screws bricks devices parts joints; do check "6U build hex $c" -D 'nut_shape="hex"' -D 'rack_u=6' -D "$six" -D 'switch_tray=false' -D 'rear="cover"' -D "check=\"$c\""; done
 for u in 8 5; do check "magnet ${u}U parts" -D 'side="magnet"' -D "rack_u=$u" -D 'layout=[["blank",1]]' -D 'check="parts"'; done
+ten=(-D 'standard="10inch"' -D 'printer="custom"' -D 'custom_bed=[256,256,256]')   # EIA 10-inch: open-sided cassettes keep the inner wall
+for c in frame screws joints parts stack; do check "10inch $c" "${ten[@]}" -D "check=\"$c\""; done
+for c in joints parts; do check "10inch hex $c" "${ten[@]}" -D 'nut_shape="hex"' -D "check=\"$c\""; done
+for n in square hex; do   # nut cassettes seated in their channels, narrow and 10-inch (keyed)
+  check "cassette $n" -D "nut_shape=\"$n\"" -D 'check="cassette"'
+  check "10inch cassette $n" "${ten[@]}" -D "nut_shape=\"$n\"" -D 'check="cassette"'
+done
 for p in monolith studio; do for c in joints parts; do check "$p $c" -D "preset=\"$p\"" -D "check=\"$c\""; done; done
 
 # the checks can fail: a planted overlap and a too-small printer must be caught
 scad -D 'check="control"' -o "$OUT/control.stl" fit-check.scad >"$OUT/control.log" 2>&1 || true
 if grep -q 'top level object is empty' "$OUT/control.log" || python3 overlap-report.py "$OUT/control.stl" >/dev/null; then fail "control overlap not detected"; fi
+# a flipped 10-inch cassette must hit the key ribs
+scad "${ten[@]}" -D 'check="cassette-flipped"' -o "$OUT/control.stl" fit-check.scad >"$OUT/control.log" 2>&1 || true
+if grep -q 'top level object is empty' "$OUT/control.log" || python3 overlap-report.py "$OUT/control.stl" >/dev/null; then fail "flipped 10-inch cassette not caught by the key"; fi
 if scad --hardwarnings -D 'bed=[180,180,180]' -D 'part="hp-front"' -o "$OUT/x.stl" rack-frame.scad >/dev/null 2>&1; then fail "a 180 mm bed was not rejected"; fi
 echo "ok: control"
 rm -f "$OUT"/{check,side,x,bom,control}.stl "$OUT"/*.log
