@@ -28,7 +28,7 @@
     "jszip": "3.10.2",
     "openscad-wasm": "0.0.4",
     "rxjs": "~7.8.0",
-    "three": "0.170.0",
+    "three": "0.188.0",
     "tslib": "^2.3.0"
   },
   "devDependencies": {
@@ -40,7 +40,7 @@
     "@angular/compiler-cli": "^21.2.0",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.59.1",
-    "@types/three": "0.170.0",
+    "@types/three": "0.188.0",
     "@vitest/coverage-v8": "^4.1.6",
     "eslint": "^10.2.1",
     "eslint-import-resolver-typescript": "^4.4.5",
