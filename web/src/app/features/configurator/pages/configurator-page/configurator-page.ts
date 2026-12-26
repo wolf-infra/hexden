@@ -14,6 +14,7 @@ import { type Drag } from '../../models/edits';
 import { type OptionKey, type RackState, usedU } from '../../models/rack';
 import { RACK_VIEWER } from '../../models/rack-viewer';
 import { GROUPS } from '../../models/scad';
+import { nextTheme, THEME_LABEL, THEME_STORE } from '../../models/theme';
 import { issueCount } from '../../models/validation';
 import { PartsExportService } from '../../services/parts-export';
 import { RackStore } from '../../services/rack-store';
@@ -51,6 +52,7 @@ export class ConfiguratorPageComponent {
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('viewer');
   private readonly picker = viewChild.required(PickerComponent);
   private readonly viewer = inject(ViewerService);
+  private readonly themes = inject(THEME_STORE);
   protected readonly store = inject(RackStore);
   protected readonly render = inject(RenderService);
   protected readonly exporter = inject(PartsExportService);
@@ -66,6 +68,9 @@ export class ConfiguratorPageComponent {
   ];
   protected readonly view = signal<View>('iso');
   protected readonly shareLabel = signal('Copy link');
+  /** Auto follows the computer; the button overrides it (models/theme.ts). */
+  protected readonly theme = signal(this.themes.load());
+  protected readonly themeLabel = computed(() => THEME_LABEL[this.theme()]);
   protected readonly used = computed(() => usedU(this.store.state()));
   protected readonly errorCount = computed(
     () => this.store.issues().filter((x) => x.level === 'error').length,
@@ -114,6 +119,11 @@ export class ConfiguratorPageComponent {
       e.preventDefault();
       this.store.clearRow(sel);
     } else if (e.key === 'Escape') this.store.select(sel);
+  }
+
+  protected cycleTheme(): void {
+    this.theme.update(nextTheme);
+    this.themes.apply(this.theme());
   }
 
   protected openPicker(): void {

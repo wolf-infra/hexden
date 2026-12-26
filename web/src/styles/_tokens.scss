@@ -1,12 +1,11 @@
 @use '@angular/material' as mat;
 
 // =============================================================================
-// Design tokens — the current site's look (site/style.css), unchanged for now.
-// The new identity (Datum × Tally, site/ROADMAP.md) replaces these later.
+// Design tokens: the Lifted graphite look. The type scale lives in _site.scss (15 px body).
 // =============================================================================
 
-// Material palettes (for Material components, none used yet): azure is closest to the accent.
-$primary-palette: mat.$azure-palette;
+// Material palettes (for Material components, none used yet): spring green is closest to the mint accent.
+$primary-palette: mat.$spring-green-palette;
 $tertiary-palette: mat.$rose-palette;
 
 $font-body:
@@ -19,48 +18,50 @@ $font-body:
 $font-mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
 
 // Panel widths and the gap around them; the 3D view centres the rack between the panels.
-$panel-left: 320px;
-$panel-right: 360px;
+$panel-left: 340px;
+$panel-right: 380px;
 $gap: 12px;
 
+// Lifted graphite (picked 2026-12-26): soft grey-green light, slate dark, mint accent. No pure white
+// or black surfaces; muted text stays readable at the 13.5 px hint size.
 $light: (
-  stage: #efeeea,
-  panel: #fbfbf9,
-  raise: #f3f2ee,
-  ink: #17181a,
-  muted: #6a6d70,
-  line: #e3e1db,
-  accent: #2f6beb,
-  accent-soft: #e6edfd,
+  stage: #d5dbd8,
+  panel: #e6eae8,
+  raise: #dce1df,
+  ink: #111514,
+  muted: #414b48,
+  line: #c6cecb,
+  accent: #0c6e59,
+  accent-soft: #c3e0d7,
   accent-ink: #ffffff,
-  ok: #2e8b57,
-  error: #c0392b,
-  error-soft: #fbeae7,
-  warn: #b7791f,
-  warn-soft: #fdf3e1,
+  ok: #1b7c44,
+  error: #b3261e,
+  error-soft: #f2d9d5,
+  warn: #7a4f08,
+  warn-soft: #ecdfc4,
   shadow: (
-    0 1px 2px rgb(20 20 18 / 6%),
-    0 8px 24px rgb(20 20 18 / 8%),
+    0 1px 2px rgb(10 20 18 / 8%),
+    0 6px 18px rgb(10 20 18 / 6%),
   ),
 );
 
 $dark: (
-  stage: #1b1c1e,
-  panel: #242528,
-  raise: #2c2e31,
-  ink: #ecebe7,
-  muted: #a2a4a6,
-  line: #35373b,
-  accent: #6c9bff,
-  accent-soft: #24304a,
-  accent-ink: #0b1220,
-  ok: #5cc48a,
-  error: #f07a6e,
-  error-soft: #3a2220,
-  warn: #e8b45a,
-  warn-soft: #3a2e18,
+  stage: #353a3d,
+  panel: #41474b,
+  raise: #4c5358,
+  ink: #ffffff,
+  muted: #d0d6d9,
+  line: #586066,
+  accent: #5fd6b4,
+  accent-soft: #2f5a50,
+  accent-ink: #0b211b,
+  ok: #74dca0,
+  error: #ff9a8f,
+  error-soft: #5a3431,
+  warn: #f5c873,
+  warn-soft: #57492c,
   shadow: (
-    0 1px 2px rgb(0 0 0 / 30%),
-    0 8px 24px rgb(0 0 0 / 35%),
+    0 1px 2px rgb(0 0 0 / 22%),
+    0 6px 18px rgb(0 0 0 / 18%),
   ),
 );

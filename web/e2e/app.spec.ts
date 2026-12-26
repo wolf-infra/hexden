@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('loads, adds a device, and the issue count updates', async ({ page }) => {
   await page.goto('/');
-  await expect(page).toHaveTitle('Printable Mini Rack');
+  await expect(page).toHaveTitle('HexDen');
   await expect(page.locator('#grid li')).toHaveCount(6); // the reference build fills the 6U
   await expect(page.locator('#issue-count')).toBeHidden(); // and has no issues
 
@@ -53,4 +53,21 @@ test('offers the model catalogue and the new panels', async ({ page }) => {
   await expect(page.locator('#cell-0-0')).toContainText('Fan panel');
   await page.locator('#ins-fan-1').click(); // one 92 mm fan: 3U
   await expect(page.locator('#cell-0-0')).toContainText('92 mm');
+});
+
+test('the theme button steps auto, light, dark and keeps the choice', async ({ page }) => {
+  await page.goto('/');
+  const html = page.locator('html'),
+    btn = page.locator('#theme');
+  await expect(btn).toHaveText('Auto');
+  await expect(html).not.toHaveAttribute('data-theme');
+  await btn.click();
+  await expect(html).toHaveAttribute('data-theme', 'light');
+  await btn.click();
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+  await page.reload();
+  await expect(html).toHaveAttribute('data-theme', 'dark'); // index.html applies it before boot
+  await expect(btn).toHaveText('Dark');
+  await btn.click();
+  await expect(html).not.toHaveAttribute('data-theme');
 });
