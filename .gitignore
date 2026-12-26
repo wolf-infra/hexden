@@ -3,3 +3,4 @@
 # Website build inputs (copied in by .github/workflows/pages.yml)
 site/scad/
 site/fonts/
+hardware/rack-led/controller/rack-led
