@@ -57,7 +57,7 @@ function field(o: Option, s: RackState): Field {
   };
 }
 
-/** The options panel (nothing selected): SCHEMA groups, each with a Fine-tune drawer. */
+/** The options panel (nothing selected): SCHEMA groups (all, or the step's), each with a Fine-tune drawer. */
 @Component({
   selector: 'app-options',
   imports: [NgTemplateOutlet, SegComponent],
@@ -75,7 +75,8 @@ export class OptionsComponent {
   protected readonly openFine = new Set<string>();
   protected readonly groups = computed(() => {
     const s = this.rack();
-    return GROUPS.map((g) => {
+    const only = this.only();
+    return GROUPS.filter((g) => !only || only.includes(g.group)).map((g) => {
       const shown = g.items.filter((o) => !o.when || o.when(s));
       return {
         group: g.group,
@@ -86,6 +87,8 @@ export class OptionsComponent {
     });
   });
   readonly rack = input.required<RackState>();
+  /** The SCHEMA groups to show (the step's), all when unset. */
+  readonly only = input<string[] | null>(null);
   readonly option = output<{ key: OptionKey; value: unknown }>();
   /** A change the options can't name with a key and a value (one axis of a vector). */
   readonly edit = output<(s: RackState) => void>();

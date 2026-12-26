@@ -71,3 +71,24 @@ test('the theme button steps auto, light, dark and keeps the choice', async ({ p
   await btn.click();
   await expect(html).not.toHaveAttribute('data-theme');
 });
+
+test('the steps split the options, and picking a U goes back to Build', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#step-build')).toHaveAttribute('aria-current', 'step');
+  await expect(page.locator('#opt-printer')).toBeVisible();
+  await expect(page.locator('#opt-top_style')).toHaveCount(0);
+
+  await page.locator('#step-look').click();
+  await expect(page.locator('#opt-printer')).toHaveCount(0);
+  await expect(page.locator('#logo-file')).toBeAttached();
+
+  await page.locator('#step-print').click();
+  await expect(page.locator('#bom')).toBeVisible();
+  await expect(page.locator('#parts-count')).toContainText('pieces');
+  await expect(page.locator('#status')).toContainText('files');
+
+  await page.getByRole('button', { name: /^U4 front/ }).click();
+  await expect(page.locator('#step-build')).toHaveAttribute('aria-current', 'step');
+  await page.locator('#step-look').click(); // leaving Build closes the U
+  await expect(page.locator('#rack-view')).toBeVisible();
+});
