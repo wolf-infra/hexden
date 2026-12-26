@@ -142,6 +142,7 @@
     aria-live="polite"
   >
     {{ render.status().text }}
+    <span class="status-meta">{{ partsCount() }} pieces · {{ store.parts().length }} files</span>
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite" [hidden]="!store.toast()">
     @if (store.toast(); as t) {
@@ -163,6 +164,18 @@
 </div>
 
 <aside class="panel right" aria-label="Options">
+  <nav class="steps" aria-label="Steps">
+    @for (st of steps; track st[0]; let n = $index) {
+      <button
+        type="button"
+        [id]="'step-' + st[0]"
+        [attr.aria-current]="step() === st[0] ? 'step' : null"
+        (click)="setStep(st[0])"
+      >
+        <i aria-hidden="true">{{ n + 1 }}</i>{{ st[1] }}
+      </button>
+    }
+  </nav>
   <app-inspector
     [hidden]="store.selected() === null"
     [rack]="store.state()"
@@ -202,56 +215,66 @@
         </ul>
       }
     </div>
-    <app-options
-      [rack]="store.state()"
-      (option)="setOption($event)"
-      (edit)="edit($event)"
-      (color)="store.setColor($event.key, $event.value)"
-    />
-    <details class="sect">
-      <summary>
-        <h2>Logo file</h2>
-        <span class="meta">SVG instead of the text</span>
-      </summary>
-      <div class="fields">
-        <label class="field" for="logo-file">
-          <span>Upload an SVG (max 200 KB, not kept in shared links)</span>
-          <input
-            id="logo-file"
-            #logo
-            type="file"
-            accept=".svg,image/svg+xml"
-            (change)="logoFile(logo)"
+    @switch (step()) {
+      @case ('print') {
+        <details class="sect" open>
+          <summary><h2>Hardware to buy</h2></summary>
+          <p id="bom" class="bom">{{ render.bom() }}</p>
+        </details>
+        <details class="sect" open>
+          <summary>
+            <h2>Parts to print</h2>
+            <span id="parts-count" class="meta">{{ partsCount() }} pieces</span>
+          </summary>
+          <app-parts
+            [parts]="store.parts()"
+            [colors]="store.state().colors"
+            [blocked]="render.blocked()"
+            [busy]="exporter.busy()"
+            (download)="exporter.downloadPart($event)"
           />
-        </label>
-        <button
-          id="logo-clear"
-          type="button"
-          class="btn"
-          [hidden]="!store.logoSvg()"
-          (click)="clearLogo(logo)"
-        >
-          Remove the SVG
-        </button>
-      </div>
-    </details>
-    <details class="sect" open>
-      <summary><h2>Hardware to buy</h2></summary>
-      <p id="bom" class="bom">{{ render.bom() }}</p>
-    </details>
-    <details class="sect">
-      <summary>
-        <h2>Parts to print</h2>
-        <span id="parts-count" class="meta">{{ partsCount() }} pieces</span>
-      </summary>
-      <app-parts
-        [parts]="store.parts()"
-        [colors]="store.state().colors"
-        [blocked]="render.blocked()"
-        [busy]="exporter.busy()"
-        (download)="exporter.downloadPart($event)"
-      />
-    </details>
+        </details>
+      }
+      @default {
+        @let st = step() === 'look' ? 'look' : 'build';
+        <app-options
+          [only]="stepGroups[st]"
+          [rack]="store.state()"
+          (option)="setOption($event)"
+          (edit)="edit($event)"
+          (color)="store.setColor($event.key, $event.value)"
+        />
+        @if (st === 'look') {
+          <details class="sect">
+            <summary>
+              <h2>Logo file</h2>
+              <span class="meta">SVG instead of the text</span>
+            </summary>
+            <div class="fields">
+              <label class="field" for="logo-file">
+                <span>Upload an SVG (max 200 KB, not kept in shared links)</span>
+                <input
+                  id="logo-file"
+                  #logo
+                  type="file"
+                  accept=".svg,image/svg+xml"
+                  (change)="logoFile(logo)"
+                />
+              </label>
+              <button
+                id="logo-clear"
+                type="button"
+                class="btn"
+                [hidden]="!store.logoSvg()"
+                (click)="clearLogo(logo)"
+              >
+                Remove the SVG
+              </button>
+            </div>
+          </details>
+        }
+      }
+    }
   </div>
   <div class="dock">
     <button

@@ -127,7 +127,53 @@ h2 {
   color: inherit;
 }
 
-/* right panel: header + collapsible sections */
+/* right panel: the steps, then header + collapsible sections */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  margin: 12px 12px 0;
+  padding: 4px;
+  background: var(--raise);
+  border-radius: 12px;
+}
+.steps button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 9px;
+  padding: 8px 6px;
+  background: transparent;
+  color: var(--muted);
+  font: 500 15px var(--body);
+  cursor: pointer;
+}
+.steps button[aria-current='step'] {
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 12%);
+}
+.steps button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.steps i {
+  font: 600 12px var(--mono);
+  font-style: normal;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--line);
+  color: var(--ink);
+}
+.steps button[aria-current='step'] i {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
 .rack-head {
   padding: 18px 18px 14px;
   border-bottom: 1px solid var(--line);
@@ -417,7 +463,14 @@ input[type='color'] {
 .status {
   left: calc(var(--pw-l) + 2 * var(--gap));
   bottom: 64px;
-  max-width: 260px;
+  max-width: 360px;
+}
+.status-meta {
+  margin-left: 10px;
+  white-space: nowrap;
+  color: var(--muted);
+  font: 500 12.5px var(--mono);
+  font-variant-numeric: tabular-nums;
 }
 .status::before {
   content: '';

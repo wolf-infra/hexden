@@ -27,7 +27,10 @@ import { PartsComponent } from '../../components/parts/parts';
 import { PickerComponent } from '../../components/picker/picker';
 import { type DragStart, StackComponent } from '../../components/stack/stack';
 
-/** The rack configurator: stack on the left, the 3D stage, options or the selected U on the right. */
+type Step = 'build' | 'look' | 'print';
+
+/** The rack configurator: stack on the left, the 3D stage, on the right the selected U or the step
+ *  (Build, Look, Print). */
 @Component({
   selector: 'app-configurator-page',
   imports: [
@@ -67,6 +70,17 @@ export class ConfiguratorPageComponent {
     ['back', 'Back'],
   ];
   protected readonly view = signal<View>('iso');
+  /** The right panel in three steps; a step shows its SCHEMA groups (Build and Look) or the output. */
+  protected readonly steps: [Step, string][] = [
+    ['build', 'Build'],
+    ['look', 'Look'],
+    ['print', 'Print'],
+  ];
+  protected readonly step = signal<Step>('build');
+  protected readonly stepGroups: Record<Exclude<Step, 'print'>, string[]> = {
+    build: ['Setup', 'Enclosure'],
+    look: ['Look', 'Faceplates'],
+  };
   protected readonly shareLabel = signal('Copy link');
   /** Auto follows the computer; the button overrides it (models/theme.ts). */
   protected readonly theme = signal(this.themes.load());
@@ -86,6 +100,10 @@ export class ConfiguratorPageComponent {
   constructor() {
     effect(() => this.viewer.recolor(this.store.state().colors));
     effect(() => this.viewer.highlight(this.store.band()));
+    // a U picked in the stack or the 3D view is edited in Build
+    effect(() => {
+      if (this.store.selected() !== null) this.step.set('build');
+    });
     afterNextRender(() => {
       this.viewer.attach(this.canvas().nativeElement, (z) => this.store.pickAt(z));
       this.render.start();
@@ -119,6 +137,11 @@ export class ConfiguratorPageComponent {
       e.preventDefault();
       this.store.clearRow(sel);
     } else if (e.key === 'Escape') this.store.select(sel);
+  }
+
+  protected setStep(s: Step): void {
+    this.step.set(s);
+    if (s !== 'build' && this.store.selected() !== null) this.store.select(null);
   }
 
   protected cycleTheme(): void {
