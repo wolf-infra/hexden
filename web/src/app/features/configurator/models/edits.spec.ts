@@ -11,7 +11,22 @@ describe('edits', () => {
     edits.setMiddle(s, 0, 'caddy');
     expect(s.rows[0][1]).toEqual(['caddy', 3, true]);
     edits.setMiddle(s, 0, 'tray');
-    expect(s.rows[0][1]).toEqual(['tray']);
+    expect(s.rows[0][1]).toEqual(['tray', false]);
+  });
+
+  it('gives a tray lips behind an open shelf, and an open shelf or drawer its height', () => {
+    const s = initialState('');
+    edits.setFront(s, 0, 'open-shelf');
+    expect(s.rows[0].slice(0, 2)).toEqual([
+      ['open-shelf', 1],
+      ['tray', true],
+    ]);
+    edits.setMiddle(s, 0, 'none');
+    edits.setMiddle(s, 0, 'tray');
+    expect(s.rows[0][1]).toEqual(['tray', true]);
+    edits.setFront(s, 0, 'drawer');
+    edits.setFrontArg(s, 0, 2);
+    expect(s.rows[0].slice(0, 2)).toEqual([['drawer', 2], ['drawer']]);
   });
 
   it('keeps the back when the front changes, and drops the hostname on a copy', () => {
@@ -43,7 +58,7 @@ describe('edits', () => {
     const s = initialState('');
     edits.setOption(s, 'preset', 'studio');
     expect(s.pattern).toBe('circle');
-    edits.setPorts(s, 5, 4);
+    edits.setFrontArg(s, 5, 4);
     expect(s.rows[5][0]).toEqual(['keystone', 4]);
   });
 });

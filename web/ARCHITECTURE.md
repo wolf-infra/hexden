@@ -57,7 +57,8 @@ src/app/
 ├── shared/components/seg/        # ui-seg, the segmented control
 └── features/configurator/
     ├── models/
-    │   ├── catalogue.ts          # devices, sizes, picker categories
+    │   ├── catalogue.ts          # devices (from devices.json), their labels, panels, picker categories
+    │   ├── devices.json          # written from device() in rack-lib.scad by scripts/catalogue.js (gitignored)
     │   ├── rack.ts               # RackState, rows, derived values, normalize
     │   ├── schema.ts             # SCHEMA (options), presets
     │   ├── share-link.ts         # ?c= codec, untrusted-input loader, initial state
@@ -130,7 +131,7 @@ emits them as CSS custom properties, dark when the system asks for it (`prefers-
 | Question                                      | Answer                                                        |
 | :-------------------------------------------- | :------------------------------------------------------------ |
 | A new option                                  | `models/schema.ts` (and the .scad model: `check:params`)      |
-| A new device                                  | `models/catalogue.ts`, then `labels.ts` if it needs an icon   |
+| A new device                                  | `device()` in rack-lib.scad; its name and note in `LABELS`    |
 | A new rule on what prints                     | `models/validation.ts`, with a fix if there is an obvious one |
 | Something the user does to a U                | a function in `models/edits.ts`, emitted by a panel           |
 | State several panels read                     | a signal in a page-provided service, passed down as an input  |

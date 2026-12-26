@@ -39,8 +39,12 @@
       <label class="field" for="ins-front">
         <span>Faceplate</span>
         <select id="ins-front" #front (change)="setFront(front.value)">
-          @for (d of devices; track d[0]) {
-            <option [value]="d[0]" [selected]="d[0] === v.f[0]">{{ d[1] }}</option>
+          @for (c of catalogue; track c.id) {
+            <optgroup [label]="c.title">
+              @for (d of c.items; track d.k) {
+                <option [value]="d.k" [selected]="d.k === v.f[0]">{{ d.name }}</option>
+              }
+            </optgroup>
           }
         </select>
       </label>
@@ -68,7 +72,31 @@
             ids="ins-ports"
             [options]="ports"
             [value]="v.f[1]"
-            (pick)="setPorts($event)"
+            (pick)="setFrontArg($event)"
+          />
+        </div>
+      }
+      @if (v.f[0] === 'fan') {
+        <div class="field">
+          <span>Fans</span>
+          <ui-seg
+            label="Fans"
+            ids="ins-fan"
+            [options]="fans"
+            [value]="v.f[1]"
+            (pick)="setFrontArg($event)"
+          />
+        </div>
+      }
+      @if (v.f[0] === 'open-shelf' || v.f[0] === 'drawer') {
+        <div class="field">
+          <span>Height</span>
+          <ui-seg
+            label="Height"
+            ids="ins-units"
+            [options]="heights"
+            [value]="v.f[1]"
+            (pick)="setFrontArg($event)"
           />
         </div>
       }
@@ -88,6 +116,18 @@
         [value]="v.m[0]"
         (pick)="setMiddle($event)"
       />
+      @if (v.m[0] === 'tray') {
+        <label class="toggle" for="ins-lip">
+          <input
+            type="checkbox"
+            id="ins-lip"
+            #lip
+            [checked]="!!v.m[1]"
+            (change)="setMid(1, lip.checked)"
+          />
+          Lips front and back (a shelf)
+        </label>
+      }
       @if (v.m[0] === 'caddy') {
         <div class="field">
           <span>Power bricks</span>

@@ -63,10 +63,10 @@ export const SCHEMA: SchemaEntry[] = [
     label: 'Rack width',
     type: 'seg',
     def: 'narrow',
-    options: { narrow: 'Narrow', custom: 'Custom' }, // 10inch: hidden until its nut channel fits (ROADMAP)
+    options: { narrow: 'Narrow', '10inch': 'EIA 10-inch', custom: 'Custom' },
     help: (s) =>
       s.standard === 'narrow'
-        ? '192 mm opening: HP, Lenovo and Dell mini PCs, NUCs, a Pi, an 8-port switch. Prints on any bed from 210 mm.'
+        ? '192 mm opening: every device in the catalogue (mini PCs, Pis, switches, drives). Prints on any bed from 210 mm.'
         : s.standard === '10inch'
           ? '222 mm opening, standard 10-inch rack holes: fits 10-inch rack gear. Needs a 256 mm bed.'
           : 'Any opening: the site warns if the faceplates no longer fit your bed.',
@@ -244,6 +244,13 @@ export const SCHEMA: SchemaEntry[] = [
     fine: true,
   },
   {
+    key: 'nut_shape',
+    label: 'Nuts',
+    type: 'seg',
+    def: 'square',
+    options: { square: 'Square DIN 557', hex: 'Hex ISO 4032' },
+  },
+  {
     key: 'custom_device',
     label: 'Custom device w, d, h (mm)',
     type: 'vec3',
@@ -294,11 +301,11 @@ export const SCHEMA: SchemaEntry[] = [
     key: 'feet_h',
     label: 'Feet (mm)',
     type: 'range',
-    def: 0,
+    def: 10,
     min: 0,
     max: 30,
     step: 1,
-    help: '10 mm for looks, 15–18 mm with a base fan. They press into the base corners.',
+    help: '10 mm lets the base vents breathe, 15–18 mm with a base fan. They press into the base corners.',
   },
   {
     key: 'feet_inset',

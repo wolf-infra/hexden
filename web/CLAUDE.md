@@ -14,6 +14,8 @@ bun run test          # unit tests via @angular/build:unit-test (vitest)
 bun run test:e2e      # Playwright smoke test
 bun run lint          # ESLint
 bun run check:params  # schema.ts + catalogue.ts vs the .scad model and site/app.js
+# devices come from device() in rack-lib.scad: scripts/catalogue.js writes models/devices.json
+# (gitignored) on start, build, test and lint; add a device there, not in catalogue.ts
 ```
 
 ## Rules for this app

@@ -32,7 +32,7 @@ bun run test          # unit tests (Vitest)
 bun run test:ci       # unit tests with coverage
 bun run test:e2e      # Playwright smoke test (starts the dev server)
 bun run lint          # ESLint (with import boundaries)
-bun run check:params  # options and devices exist in the .scad model and match site/app.js
+bun run check:params  # options, labels and panels exist in the .scad model and match site/app.js
 bun run format        # Prettier
 ```
 
