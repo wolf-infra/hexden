@@ -26,24 +26,24 @@ h3 {
   text-wrap: balance;
 }
 h1 {
-  font-size: 15px;
+  font-size: 16px;
   letter-spacing: -0.01em;
 }
 h2 {
-  font-size: 11px;
+  font-size: 12.5px;
   text-transform: uppercase;
   letter-spacing: 0.09em;
   color: var(--muted);
 }
 .meta {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13.5px;
   font-variant-numeric: tabular-nums;
 }
 .hint {
   margin: 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13.5px;
 }
 
 .stage {
@@ -90,7 +90,7 @@ h2 {
 .brand p {
   margin: 2px 0 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13.5px;
 }
 .mark {
   flex: none;
@@ -121,7 +121,7 @@ h2 {
 .foot {
   margin-top: auto;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13.5px;
 }
 .foot a {
   color: inherit;
@@ -135,13 +135,13 @@ h2 {
   gap: 2px;
 }
 .rack-head h2 {
-  font-size: 17px;
+  font-size: 18px;
   text-transform: none;
   letter-spacing: -0.01em;
   color: var(--ink);
 }
 .eyebrow {
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.09em;
@@ -199,7 +199,7 @@ details.sect > :not(summary) {
 .field {
   display: grid;
   gap: 6px;
-  font-size: 13px;
+  font-size: 15px;
 }
 .field > span {
   color: var(--ink);
@@ -207,7 +207,7 @@ details.sect > :not(summary) {
 }
 .field small {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13.5px;
 }
 select,
 input[type='text'],
@@ -240,7 +240,7 @@ input[type='checkbox'] {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
+  font-size: 15px;
   cursor: pointer;
 }
 .trio {
@@ -257,7 +257,7 @@ input[type='checkbox'] {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 13px;
+  font-size: 15px;
 }
 input[type='color'] {
   width: 30px;
@@ -349,6 +349,10 @@ input[type='color'] {
   left: 50%;
   transform: translateX(-50%);
   margin-left: calc((var(--pw-l) - var(--pw-r)) / 2);
+  // stays between the panels: wraps to a second row on a narrow window instead of sliding under them
+  max-width: calc(100vw - var(--pw-l) - var(--pw-r) - 4 * var(--gap));
+  flex-wrap: wrap;
+  justify-content: center;
   background: var(--panel);
   padding: 5px;
   border-radius: 12px;
@@ -366,6 +370,7 @@ input[type='color'] {
 }
 .toolbar .btn {
   background: transparent;
+  white-space: nowrap;
 }
 .menu {
   position: relative;
@@ -394,7 +399,7 @@ input[type='color'] {
   align-items: center;
   padding: 6px 8px;
   border-radius: 7px;
-  font-size: 13px;
+  font-size: 15px;
   cursor: pointer;
 }
 .menu-body label:hover {
@@ -407,7 +412,7 @@ input[type='color'] {
   border-radius: 10px;
   box-shadow: var(--shadow);
   padding: 7px 12px;
-  font-size: 12px;
+  font-size: 13.5px;
 }
 .status {
   left: calc(var(--pw-l) + 2 * var(--gap));
@@ -444,7 +449,7 @@ input[type='color'] {
   padding: 10px 12px;
   background: var(--error-soft);
   color: var(--error);
-  font-size: 13px;
+  font-size: 15px;
 }
 .errors ul {
   margin: 4px 0 0;
@@ -452,12 +457,12 @@ input[type='color'] {
 }
 .bom {
   margin: 0;
-  font-size: 13px;
+  font-size: 15px;
 }
 .parts {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: 15px;
 }
 .parts td {
   padding: 6px 0;
@@ -477,7 +482,7 @@ input[type='color'] {
 }
 .parts tr.group th {
   text-align: left;
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -489,7 +494,7 @@ input[type='color'] {
 }
 .parts .btn {
   padding: 4px 8px;
-  font-size: 12px;
+  font-size: 13.5px;
 }
 .swatch {
   display: inline-block;
@@ -526,13 +531,17 @@ input[type='color'] {
     margin-left: 0;
   }
   .toolbar.top {
-    max-width: calc(100% - 2 * var(--gap));
+    // full width on a phone (a centred absolute box only gets half the stage), wrapping if it must
+    left: var(--gap);
+    right: var(--gap);
+    transform: none;
+    max-width: none;
   }
   .status {
     left: 50%;
     transform: translateX(-50%);
-    top: 66px;
-    bottom: auto;
+    top: auto;
+    bottom: calc(var(--gap) + 56px); // above the camera buttons, clear of a wrapped toolbar
     white-space: nowrap;
   }
   .toolbar .btn,
@@ -591,7 +600,7 @@ input[type='color'] {
   border-bottom: 1px solid var(--line);
 }
 .picker-head h2 {
-  font-size: 17px;
+  font-size: 18px;
   text-transform: none;
   letter-spacing: -0.01em;
   color: var(--ink);
@@ -643,7 +652,7 @@ input[type='color'] {
   gap: 10px;
 }
 .picker-grid h3 {
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.09em;
@@ -697,11 +706,11 @@ input[type='color'] {
   min-width: 0;
 }
 .card strong {
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
 }
 .card .txt span {
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--muted);
 }
 .u-tag {
@@ -767,7 +776,7 @@ input[type='color'] {
   display: none;
 }
 .cols span {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.09em;
@@ -829,14 +838,14 @@ input[type='color'] {
   min-width: 0;
 }
 .cell strong {
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .cell span {
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
@@ -873,7 +882,7 @@ input[type='color'] {
   background: none;
   width: auto;
   height: auto;
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .cell.sel {
   border-color: var(--accent);
@@ -926,7 +935,7 @@ input[type='color'] {
   display: grid;
 }
 .inspector .rack-head h2 {
-  font-size: 17px;
+  font-size: 18px;
 }
 .ins-nav {
   display: flex;
@@ -949,7 +958,7 @@ input[type='color'] {
   border-bottom: 1px solid var(--line);
 }
 .ins-sect h3 {
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.09em;
@@ -962,7 +971,7 @@ input[type='color'] {
 }
 .btn.sm {
   padding: 3px 9px;
-  font-size: 12px;
+  font-size: 13.5px;
 }
 .btn.danger {
   color: var(--error);
@@ -982,7 +991,7 @@ input[type='color'] {
   align-items: center;
   border-radius: 10px;
   padding: 9px 11px;
-  font-size: 13px;
+  font-size: 15px;
 }
 .issue p {
   margin: 0;
@@ -1023,7 +1032,7 @@ details.fine {
 details.fine > summary {
   cursor: pointer;
   color: var(--accent);
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 500;
   list-style: none;
 }
@@ -1047,7 +1056,7 @@ details.fine[open] > summary {
   display: flex;
   gap: 12px;
   align-items: center;
-  font-size: 13px;
+  font-size: 15px;
   box-shadow: var(--shadow);
 }
 @media (max-width: 900px) {

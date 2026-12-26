@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Printable Mini Rack</title>
+    <title>HexDen</title>
     <!-- Relative base: the same build works at / and under a GitHub Pages project path. -->
     <base href="./" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -20,6 +20,13 @@
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
     />
+    <script>
+      // The saved light/dark choice, before the app boots, so the page doesn't flash (services/theme.ts).
+      try {
+        const t = localStorage.getItem('hexden-theme');
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+      } catch {}
+    </script>
   </head>
   <body>
     <app-root></app-root>

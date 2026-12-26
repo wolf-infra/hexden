@@ -2,7 +2,7 @@
   <header class="brand">
     <span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>
     <div>
-      <h1>Printable Mini Rack</h1>
+      <h1>HexDen</h1>
       <p>Mini PCs, switch and patch panel in a rack you print yourself.</p>
     </div>
     <span
@@ -122,6 +122,16 @@
       Fast preview</label
     >
     <button id="share" class="btn" type="button" (click)="share()">{{ shareLabel() }}</button>
+    <button
+      id="theme"
+      class="btn"
+      type="button"
+      [attr.aria-label]="'Theme: ' + themeLabel() + '. Change theme'"
+      title="Theme: Auto follows your computer"
+      (click)="cycleTheme()"
+    >
+      {{ themeLabel() }}
+    </button>
   </div>
 
   <div
