@@ -47,6 +47,8 @@ Thumbs.db
 .claude/
 
 # Copied in by scripts/copy-assets.js (bun run assets / start / build)
+# and written by scripts/catalogue.js (also on test and lint)
+/src/app/features/configurator/models/devices.json
 /public/scad/
 /public/openscad/
 /public/fonts/

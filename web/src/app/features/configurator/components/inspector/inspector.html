@@ -1,7 +1,7 @@
 @if (vm(); as v) {
   <header class="rack-head">
     <div class="ins-nav">
-      <button type="button" class="link" id="ins-back" (click)="store.select(v.i)">‹ Rack</button>
+      <button type="button" class="link" id="ins-back" (click)="deselect.emit()">‹ Rack</button>
       <span>
         <button type="button" class="btn sm" id="ins-up" aria-label="The U above" (click)="step(1)">
           ↑
@@ -21,7 +21,13 @@
     <p class="meta">{{ v.meta }}</p>
   </header>
   @if (v.issues.length) {
-    <app-issue-list [issues]="v.issues" />
+    <app-issue-list
+      [issues]="v.issues"
+      [rack]="rack()"
+      [selected]="v.i"
+      (fix)="fix.emit($event)"
+      (show)="selectRow.emit($event)"
+    />
   }
 
   <section class="ins-sect">
@@ -32,9 +38,13 @@
     <div class="fields">
       <label class="field" for="ins-front">
         <span>Faceplate</span>
-        <select id="ins-front" #front (change)="store.setFront(v.i, front.value)">
-          @for (d of devices; track d[0]) {
-            <option [value]="d[0]" [selected]="d[0] === v.f[0]">{{ d[1] }}</option>
+        <select id="ins-front" #front (change)="setFront(front.value)">
+          @for (c of catalogue; track c.id) {
+            <optgroup [label]="c.title">
+              @for (d of c.items; track d.k) {
+                <option [value]="d.k" [selected]="d.k === v.f[0]">{{ d.name }}</option>
+              }
+            </optgroup>
           }
         </select>
       </label>
@@ -62,7 +72,31 @@
             ids="ins-ports"
             [options]="ports"
             [value]="v.f[1]"
-            (pick)="setPorts($event)"
+            (pick)="setFrontArg($event)"
+          />
+        </div>
+      }
+      @if (v.f[0] === 'fan') {
+        <div class="field">
+          <span>Fans</span>
+          <ui-seg
+            label="Fans"
+            ids="ins-fan"
+            [options]="fans"
+            [value]="v.f[1]"
+            (pick)="setFrontArg($event)"
+          />
+        </div>
+      }
+      @if (v.f[0] === 'open-shelf' || v.f[0] === 'drawer') {
+        <div class="field">
+          <span>Height</span>
+          <ui-seg
+            label="Height"
+            ids="ins-units"
+            [options]="heights"
+            [value]="v.f[1]"
+            (pick)="setFrontArg($event)"
           />
         </div>
       }
@@ -82,6 +116,18 @@
         [value]="v.m[0]"
         (pick)="setMiddle($event)"
       />
+      @if (v.m[0] === 'tray') {
+        <label class="toggle" for="ins-lip">
+          <input
+            type="checkbox"
+            id="ins-lip"
+            #lip
+            [checked]="!!v.m[1]"
+            (change)="setMid(1, lip.checked)"
+          />
+          Lips front and back (a shelf)
+        </label>
+      }
       @if (v.m[0] === 'caddy') {
         <div class="field">
           <span>Power bricks</span>
@@ -140,10 +186,10 @@
   </section>
 
   <div class="ins-actions">
-    <button type="button" class="btn" id="ins-dup" (click)="store.duplicateRow(v.i)">
+    <button type="button" class="btn" id="ins-dup" (click)="duplicate.emit(v.i)">
       Duplicate U
     </button>
-    <button type="button" class="btn danger" id="ins-clear" (click)="store.clearRow(v.i)">
+    <button type="button" class="btn danger" id="ins-clear" (click)="clear.emit(v.i)">
       Clear U
     </button>
   </div>

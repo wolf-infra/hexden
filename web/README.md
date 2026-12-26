@@ -32,7 +32,7 @@ bun run test          # unit tests (Vitest)
 bun run test:ci       # unit tests with coverage
 bun run test:e2e      # Playwright smoke test (starts the dev server)
 bun run lint          # ESLint (with import boundaries)
-bun run check:params  # options and devices exist in the .scad model and match site/app.js
+bun run check:params  # options, labels and panels exist in the .scad model and match site/app.js
 bun run format        # Prettier
 ```
 
@@ -40,14 +40,16 @@ bun run format        # Prettier
 
 ```
 src/app/features/configurator/
-├── models/rack.ts          # catalogue, SCHEMA, rows, share links, validation, parts list (pure)
-├── models/rack.spec.ts     # incl. round trips with links made by site/app.js (site-links.json)
-├── services/rack-store.ts  # state signals, undo/redo, selection, render pipeline, zip
-├── services/openscad.ts    # job queue on openscad.worker.ts (OpenSCAD in WebAssembly)
-├── services/viewer.ts      # three.js stage, camera views, click-to-select
-├── components/             # stack, inspector, options, picker, parts, issue-list
-└── pages/configurator-page # the layout, toolbar, keyboard shortcuts
+├── models/      # the rack, pure: catalogue, schema, rows, share links, validation, parts, edits,
+│                # and the adapters' interfaces (ScadRenderer, RackViewer, FileSaver, ShareLocation)
+├── services/    # RackStore (state, undo), RenderService (preview), PartsExportService (STL, zip),
+│                # adapters: openscad.ts (+ worker), viewer.ts (three.js), download.ts, address-bar.ts
+├── components/  # dumb panels: stack, inspector, options, picker, parts, issue-list
+└── pages/       # configurator-page: binds the services to the panels, keys, drag and drop
 ```
+
+See ARCHITECTURE.md for the layer rules. `models/share-link.spec.ts` round-trips links made by
+`site/app.js` (`site-links.json`).
 
 `models/site-links.json` comes from running `site/app.js` itself:
 `node scripts/site-links.mjs ../site/app.js > src/app/features/configurator/models/site-links.json`.
