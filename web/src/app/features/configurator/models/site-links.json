@@ -1,0 +1,1604 @@
+{
+ "defaultLink": "eyJyb3dzIjpbW1siaHAtbWluaSIsIiJdLFsicmFpbHMiXSxbInZlbnQiXV0sW1siaHAtbWluaSIsIiJdLFsicmFpbHMiXSxbInZlbnQiXV0sW1siaHAtbWluaSIsIiJdLFsicmFpbHMiXSxbInZlbnQiXV0sW1siaHAtbWluaSIsIiJdLFsicmFpbHMiXSxbInZlbnQiXV0sW1sic2cxMDhlIiwiIl0sWyJzaGVsZiIsdHJ1ZSx0cnVlXSxbInNsb3RzIl1dLFtbImtleXN0b25lIiw4XSxbImNhZGR5IiwzLGZhbHNlXSxbInNsb3RzIl1dXSwicHJpbnRlciI6Im1lZ2EtcHJvIiwiY3VzdG9tX2JlZCI6WzIxMCwyMTAsMjA1XSwic3RhbmRhcmQiOiJuYXJyb3ciLCJjdXN0b21fdyI6MTkyLCJyYWNrX3UiOjYsInJhY2tfZCI6MjMwLCJwcmVzZXQiOiJjbGFzc2ljIiwiY29sb3JzIjp7ImZyYW1lIjoiI0YzRjFFQyIsInBhbmVsIjoiIzIzMjQyNyIsImluc2VydCI6IiNGN0Y3RjQifSwidmVudHMiOiJncmFkZSIsInBhdHRlcm4iOiJoZXgiLCJ0b3Bfc3R5bGUiOiJncmlsbC1sb2dvIiwibG9nb190ZXh0IjoiSE9NRUxBQiIsImhleF9kIjo5LCJncmFkZV9taW4iOjAuNiwicmluZyI6MC4yLCJmYWRlX2N1dCI6MC42MiwibWVkYWxsaW9uIjoicGlsbCIsImZyb250X2xvZ28iOmZhbHNlLCJmcm9udF90ZXh0IjoiIiwidV9udW1iZXJzIjp0cnVlLCJ3aW5kb3dfc3R5bGUiOiJvcGVuIiwibmFtZXBsYXRlcyI6dHJ1ZSwibGVkX3N0cmlwIjp0cnVlLCJ3aW5kb3dfYWxpZ24iOiJyaWdodCIsImZyb250X3NjcmV3cyI6Im1pZGRsZSIsIm51dF9zaGFwZSI6InNxdWFyZSIsImN1c3RvbV9kZXZpY2UiOlsxNTAsMTUwLDQwXSwiZmlsbF9ibGFua3MiOnRydWUsInNpZGUiOiJtYWduZXQiLCJtYWduZXRzIjoiNngyIiwic2lkZV92ZW50cyI6ImFsbCIsInJlYXIiOiJjb3ZlciIsImZhbiI6Im5vbmUiLCJmZWV0X2giOjEwLCJmZWV0X2luc2V0IjowLCJmaWx0ZXJzIjpmYWxzZX0=",
+ "defaultIssues": [],
+ "defaultParams": {
+  "printer": "mega-pro",
+  "custom_bed": [
+   210,
+   210,
+   205
+  ],
+  "standard": "narrow",
+  "custom_w": 192,
+  "rack_u": 6,
+  "rack_d": 230,
+  "preset": "classic",
+  "vents": "grade",
+  "pattern": "hex",
+  "top_style": "grill-logo",
+  "logo_text": "HOMELAB",
+  "hex_d": 9,
+  "grade_min": 0.6,
+  "ring": 0.2,
+  "fade_cut": 0.62,
+  "medallion": "pill",
+  "front_logo": false,
+  "front_text": "",
+  "u_numbers": true,
+  "window_style": "open",
+  "nameplates": true,
+  "led_strip": true,
+  "window_align": "right",
+  "front_screws": "middle",
+  "nut_shape": "square",
+  "custom_device": [
+   150,
+   150,
+   40
+  ],
+  "fill_blanks": false,
+  "side": "magnet",
+  "magnets": "6x2",
+  "side_vents": "all",
+  "rear": "cover",
+  "fan": "none",
+  "feet_h": 10,
+  "feet_inset": 0,
+  "filters": false,
+  "slots": [
+   [
+    [
+     "hp-mini",
+     "node-01"
+    ],
+    [
+     "rails"
+    ],
+    [
+     "vent"
+    ]
+   ],
+   [
+    [
+     "hp-mini",
+     "node-02"
+    ],
+    [
+     "rails"
+    ],
+    [
+     "vent"
+    ]
+   ],
+   [
+    [
+     "hp-mini",
+     "node-03"
+    ],
+    [
+     "rails"
+    ],
+    [
+     "vent"
+    ]
+   ],
+   [
+    [
+     "hp-mini",
+     "node-04"
+    ],
+    [
+     "rails"
+    ],
+    [
+     "vent"
+    ]
+   ],
+   [
+    [
+     "sg108e",
+     ""
+    ],
+    [
+     "shelf",
+     true,
+     true
+    ],
+    [
+     "slots"
+    ]
+   ],
+   [
+    [
+     "keystone",
+     8
+    ],
+    [
+     "caddy",
+     3,
+     false
+    ],
+    [
+     "slots"
+    ]
+   ]
+  ],
+  "show_sides": true
+ },
+ "defaultParts": [
+  [
+   "Fit test (print first: nuts, M6 holes, splice, inserts, cap)",
+   1,
+   {
+    "part": "fit-test"
+   }
+  ],
+  [
+   "Post, 3U piece 1, front left (strip slot, U numbers)",
+   1,
+   {
+    "part": "post",
+    "piece": 0,
+    "right": false
+   }
+  ],
+  [
+   "Post, 3U piece 1, rear right",
+   1,
+   {
+    "part": "post",
+    "piece": 0,
+    "right": false,
+    "front": false
+   }
+  ],
+  [
+   "Post, 3U piece 1, front right + rear left",
+   2,
+   {
+    "part": "post",
+    "piece": 0,
+    "right": true
+   }
+  ],
+  [
+   "Status strip carrier, 3U piece 1",
+   1,
+   {
+    "part": "strip-carrier",
+    "piece": 0
+   }
+  ],
+  [
+   "Post, 3U piece 2, front left (strip slot, U numbers)",
+   1,
+   {
+    "part": "post",
+    "piece": 1,
+    "right": false
+   }
+  ],
+  [
+   "Post, 3U piece 2, rear right",
+   1,
+   {
+    "part": "post",
+    "piece": 1,
+    "right": false,
+    "front": false
+   }
+  ],
+  [
+   "Post, 3U piece 2, front right + rear left",
+   2,
+   {
+    "part": "post",
+    "piece": 1,
+    "right": true
+   }
+  ],
+  [
+   "Status strip carrier, 3U piece 2",
+   1,
+   {
+    "part": "strip-carrier",
+    "piece": 1
+   }
+  ],
+  [
+   "Cross beam, top",
+   2,
+   {
+    "part": "cross-beam"
+   }
+  ],
+  [
+   "Cross beam, base",
+   2,
+   {
+    "part": "cross-beam",
+    "base": true
+   }
+  ],
+  [
+   "Side beam, top (grip)",
+   2,
+   {
+    "part": "side-beam",
+    "grip": true
+   }
+  ],
+  [
+   "Side beam, base",
+   2,
+   {
+    "part": "side-beam",
+    "grip": false
+   }
+  ],
+  [
+   "Top plate",
+   1,
+   {
+    "part": "top-plate"
+   }
+  ],
+  [
+   "Base plate",
+   1,
+   {
+    "part": "base-plate"
+   }
+  ],
+  [
+   "Side panel, 3U piece 1",
+   2,
+   {
+    "part": "side-panel",
+    "piece": 0
+   }
+  ],
+  [
+   "Side panel, 3U piece 2",
+   2,
+   {
+    "part": "side-panel",
+    "piece": 1
+   }
+  ],
+  [
+   "Nut cassette 1, front (rack nuts, 4U)",
+   4,
+   {
+    "part": "cassette",
+    "piece": 0,
+    "back": false
+   }
+  ],
+  [
+   "Nut cassette 1, back (rail + side beam nuts)",
+   4,
+   {
+    "part": "cassette",
+    "piece": 0,
+    "back": true
+   }
+  ],
+  [
+   "Nut cassette 2, front (rack nuts, 2U)",
+   4,
+   {
+    "part": "cassette",
+    "piece": 1,
+    "back": false
+   }
+  ],
+  [
+   "Nut cassette 2, back (rail + side beam nuts)",
+   4,
+   {
+    "part": "cassette",
+    "piece": 1,
+    "back": true
+   }
+  ],
+  [
+   "HP EliteDesk / ProDesk Mini: faceplate",
+   4,
+   {
+    "part": "device-front",
+    "device": "hp-mini",
+    "piece": 0
+   }
+  ],
+  [
+   "Light bar",
+   6,
+   {
+    "part": "light-bar"
+   }
+  ],
+  [
+   "Name tag \"node-01\"",
+   1,
+   {
+    "part": "name-tag",
+    "device": "hp-mini",
+    "name": "node-01"
+   }
+  ],
+  [
+   "HP EliteDesk / ProDesk Mini: rail, left",
+   4,
+   {
+    "part": "rail",
+    "device": "hp-mini",
+    "right": false
+   }
+  ],
+  [
+   "HP EliteDesk / ProDesk Mini: rail, right",
+   4,
+   {
+    "part": "rail",
+    "device": "hp-mini",
+    "right": true
+   }
+  ],
+  [
+   "Name tag \"node-02\"",
+   1,
+   {
+    "part": "name-tag",
+    "device": "hp-mini",
+    "name": "node-02"
+   }
+  ],
+  [
+   "Name tag \"node-03\"",
+   1,
+   {
+    "part": "name-tag",
+    "device": "hp-mini",
+    "name": "node-03"
+   }
+  ],
+  [
+   "Name tag \"node-04\"",
+   1,
+   {
+    "part": "name-tag",
+    "device": "hp-mini",
+    "name": "node-04"
+   }
+  ],
+  [
+   "TP-Link TL-SG108E / SG108: faceplate",
+   1,
+   {
+    "part": "device-front",
+    "device": "sg108e",
+    "piece": 0
+   }
+  ],
+  [
+   "TP-Link TL-SG108E / SG108: shelf rail, left",
+   1,
+   {
+    "part": "rail",
+    "device": "sg108e",
+    "right": false
+   }
+  ],
+  [
+   "TP-Link TL-SG108E / SG108: shelf rail, right",
+   1,
+   {
+    "part": "rail",
+    "device": "sg108e",
+    "right": true
+   }
+  ],
+  [
+   "TP-Link TL-SG108E / SG108: shelf with brick bay and controller cradle",
+   1,
+   {
+    "part": "device-shelf",
+    "device": "sg108e",
+    "bay": true,
+    "cradle": true
+   }
+  ],
+  [
+   "Keystone patch panel, 8 ports",
+   1,
+   {
+    "part": "keystone-panel",
+    "keystone_ports": 8
+   }
+  ],
+  [
+   "Tray rail, left",
+   1,
+   {
+    "part": "rail",
+    "device": "keystone",
+    "right": false
+   }
+  ],
+  [
+   "Tray rail, right",
+   1,
+   {
+    "part": "rail",
+    "device": "keystone",
+    "right": true
+   }
+  ],
+  [
+   "Brick caddy, 3 bricks",
+   1,
+   {
+    "part": "brick-caddy",
+    "bricks": 3,
+    "cradle": false
+   }
+  ],
+  [
+   "Rear cover, 1U, vented",
+   4,
+   {
+    "part": "rear-cover",
+    "slot": false
+   }
+  ],
+  [
+   "Rear cover, 1U, cable slots",
+   2,
+   {
+    "part": "rear-cover",
+    "slot": true
+   }
+  ],
+  [
+   "Foot",
+   4,
+   {
+    "part": "foot"
+   }
+  ],
+  [
+   "Corner screw cap (top frame)",
+   4,
+   {
+    "part": "cap"
+   }
+  ]
+ ],
+ "customLink": "eyJyb3dzIjpbW1siaHAtbWluaSIsInNydi0wMSJdLFsicmFpbHMiXSxbInZlbnQiXV0sW1siaHAtbWluaSIsIiJdLFsicmFpbHMiXSxbInZlbnQiXV0sW1siaHAtbWluaSIsIiJdLFsicmFpbHMiXSxbInZlbnQiXV0sW1siaHAtbWluaSIsIiJdLFsicmFpbHMiXSxbInZlbnQiXV0sW1sic2cxMDhlIiwiIl0sWyJzaGVsZiIsdHJ1ZSx0cnVlXSxbInNsb3RzIl1dLFtbImtleXN0b25lIiw4XSxbImNhZGR5IiwzLGZhbHNlXSxbInNsb3RzIl1dLFtbImN1c3RvbSIsImJveCJdLFsic2hlbGYiLHRydWUsdHJ1ZV0sWyJzb2xpZCJdXV0sInByaW50ZXIiOiJiYW1idSIsImN1c3RvbV9iZWQiOlsyMTAsMjEwLDIwNV0sInN0YW5kYXJkIjoibmFycm93IiwiY3VzdG9tX3ciOjE5MiwicmFja191Ijo4LCJyYWNrX2QiOjIzMCwicHJlc2V0Ijoic3R1ZGlvIiwiY29sb3JzIjp7ImZyYW1lIjoiIzExMjIzMyIsInBhbmVsIjoiIzIzMjQyNyIsImluc2VydCI6IiNGN0Y3RjQifSwidmVudHMiOiJncmFkZSIsInBhdHRlcm4iOiJoZXgiLCJ0b3Bfc3R5bGUiOiJncmlsbC1sb2dvIiwibG9nb190ZXh0IjoiQ2Fmw6kg4pyTIMOpIiwiaGV4X2QiOjksImdyYWRlX21pbiI6MC42LCJyaW5nIjowLjIsImZhZGVfY3V0IjowLjYyLCJtZWRhbGxpb24iOiJwaWxsIiwiZnJvbnRfbG9nbyI6ZmFsc2UsImZyb250X3RleHQiOiIiLCJ1X251bWJlcnMiOnRydWUsIndpbmRvd19zdHlsZSI6Im9wZW4iLCJuYW1lcGxhdGVzIjp0cnVlLCJsZWRfc3RyaXAiOnRydWUsIndpbmRvd19hbGlnbiI6InJpZ2h0IiwiZnJvbnRfc2NyZXdzIjoibWlkZGxlIiwibnV0X3NoYXBlIjoic3F1YXJlIiwiY3VzdG9tX2RldmljZSI6WzE1MCwxNTAsODBdLCJmaWxsX2JsYW5rcyI6dHJ1ZSwic2lkZSI6Im1hZ25ldCIsIm1hZ25ldHMiOiI2eDIiLCJzaWRlX3ZlbnRzIjoiYWxsIiwicmVhciI6ImNvdmVyIiwiZmFuIjoibm9uZSIsImZlZXRfaCI6MTAsImZlZXRfaW5zZXQiOjAsImZpbHRlcnMiOmZhbHNlfQ==",
+ "customIssues": [
+  [
+   "error",
+   null,
+   null,
+   "The layout needs 9 U but the rack has 8 U: remove a device or raise the height."
+  ],
+  [
+   "error",
+   6,
+   1,
+   "No room for a power brick behind Custom: the rack is too shallow."
+  ],
+  [
+   "error",
+   6,
+   1,
+   "No room for the controller cradle behind Custom: put it in a brick caddy."
+  ],
+  [
+   "warn",
+   null,
+   null,
+   "2 controller cradles: one is enough."
+  ]
+ ],
+ "customParams": {
+  "printer": "bambu",
+  "custom_bed": [
+   210,
+   210,
+   205
+  ],
+  "standard": "narrow",
+  "custom_w": 192,
+  "rack_u": 8,
+  "rack_d": 230,
+  "preset": "studio",
+  "vents": "grade",
+  "pattern": "hex",
+  "top_style": "grill-logo",
+  "logo_text": "Café ✓ é",
+  "hex_d": 9,
+  "grade_min": 0.6,
+  "ring": 0.2,
+  "fade_cut": 0.62,
+  "medallion": "pill",
+  "front_logo": false,
+  "front_text": "",
+  "u_numbers": true,
+  "window_style": "open",
+  "nameplates": true,
+  "led_strip": true,
+  "window_align": "right",
+  "front_screws": "middle",
+  "nut_shape": "square",
+  "custom_device": [
+   150,
+   150,
+   80
+  ],
+  "fill_blanks": false,
+  "side": "magnet",
+  "magnets": "6x2",
+  "side_vents": "all",
+  "rear": "cover",
+  "fan": "none",
+  "feet_h": 10,
+  "feet_inset": 0,
+  "filters": false,
+  "slots": [
+   [
+    [
+     "hp-mini",
+     "srv-01"
+    ],
+    [
+     "rails"
+    ],
+    [
+     "vent"
+    ]
+   ],
+   [
+    [
+     "hp-mini",
+     "node-02"
+    ],
+    [
+     "rails"
+    ],
+    [
+     "vent"
+    ]
+   ],
+   [
+    [
+     "hp-mini",
+     "node-03"
+    ],
+    [
+     "rails"
+    ],
+    [
+     "vent"
+    ]
+   ],
+   [
+    [
+     "hp-mini",
+     "node-04"
+    ],
+    [
+     "rails"
+    ],
+    [
+     "vent"
+    ]
+   ],
+   [
+    [
+     "sg108e",
+     ""
+    ],
+    [
+     "shelf",
+     true,
+     true
+    ],
+    [
+     "slots"
+    ]
+   ],
+   [
+    [
+     "keystone",
+     8
+    ],
+    [
+     "caddy",
+     3,
+     false
+    ],
+    [
+     "slots"
+    ]
+   ],
+   [
+    [
+     "custom",
+     ""
+    ],
+    [
+     "shelf",
+     true,
+     true
+    ],
+    [
+     "solid"
+    ]
+   ]
+  ],
+  "show_sides": true
+ },
+ "legacyLink": "eyJyYWNrX3UiOjYsInByaW50ZXIiOiJub3BlIiwiaGV4X2QiOjk5LCJsYXlvdXQiOltbImhwLW1pbmkiLDEsImFsIHBoYSEiXSxbImJsYW5rIiwyXSxbImtleXN0b25lIl0sWyJub3BlIl1dfQ==",
+ "legacyDecoded": "eyJyb3dzIjpbW1siaHAtbWluaSIsImFscGhhIl0sWyJyYWlscyJdLFsidmVudCJdXSxbWyJibGFuayJdLFsibm9uZSJdLFsidmVudCJdXSxbWyJibGFuayJdLFsibm9uZSJdLFsidmVudCJdXSxbWyJrZXlzdG9uZSIsOF0sWyJjYWRkeSIsMyx0cnVlXSxbInNsb3RzIl1dLFtbImVtcHR5Il0sWyJub25lIl0sWyJ2ZW50Il1dLFtbImVtcHR5Il0sWyJub25lIl0sWyJ2ZW50Il1dXSwicHJpbnRlciI6Im1lZ2EtcHJvIiwiY3VzdG9tX2JlZCI6WzIxMCwyMTAsMjA1XSwic3RhbmRhcmQiOiJuYXJyb3ciLCJjdXN0b21fdyI6MTkyLCJyYWNrX3UiOjYsInJhY2tfZCI6MjMwLCJwcmVzZXQiOiJjbGFzc2ljIiwiY29sb3JzIjp7ImZyYW1lIjoiI0YzRjFFQyIsInBhbmVsIjoiIzIzMjQyNyIsImluc2VydCI6IiNGN0Y3RjQifSwidmVudHMiOiJncmFkZSIsInBhdHRlcm4iOiJoZXgiLCJ0b3Bfc3R5bGUiOiJncmlsbC1sb2dvIiwibG9nb190ZXh0IjoiSE9NRUxBQiIsImhleF9kIjoxNCwiZ3JhZGVfbWluIjowLjYsInJpbmciOjAuMiwiZmFkZV9jdXQiOjAuNjIsIm1lZGFsbGlvbiI6InBpbGwiLCJmcm9udF9sb2dvIjpmYWxzZSwiZnJvbnRfdGV4dCI6IiIsInVfbnVtYmVycyI6dHJ1ZSwid2luZG93X3N0eWxlIjoib3BlbiIsIm5hbWVwbGF0ZXMiOnRydWUsImxlZF9zdHJpcCI6dHJ1ZSwid2luZG93X2FsaWduIjoicmlnaHQiLCJmcm9udF9zY3Jld3MiOiJtaWRkbGUiLCJudXRfc2hhcGUiOiJzcXVhcmUiLCJjdXN0b21fZGV2aWNlIjpbMTUwLDE1MCw0MF0sImZpbGxfYmxhbmtzIjp0cnVlLCJzaWRlIjoibWFnbmV0IiwibWFnbmV0cyI6IjZ4MiIsInNpZGVfdmVudHMiOiJhbGwiLCJyZWFyIjoiY292ZXIiLCJmYW4iOiJub25lIiwiZmVldF9oIjoxMCwiZmVldF9pbnNldCI6MCwiZmlsdGVycyI6ZmFsc2V9",
+ "legacyIssues": [],
+ "catalogueLink": "eyJyb3dzIjpbW1siZGVsbC1taWNybyIsIngiXSxbInJhaWxzIl0sWyJ2ZW50Il1dLFtbImRyYXdlciIsMl0sWyJub25lIl0sWyJ2ZW50Il1dLFtbImZhbiIsOTJdLFsibm9uZSJdLFsidmVudCJdXSxbWyJicnVzaCJdLFsibm9uZSJdLFsic2xvdHMiXV0sW1sib3Blbi1zaGVsZiIsMV0sWyJub25lIl0sWyJ2ZW50Il1dLFtbInBpLXgyIiwiIl0sWyJzaGVsZiIsZmFsc2UsdHJ1ZV0sWyJ2ZW50Il1dLFtbImxpdGU4LXBvZSIsIiJdLFsic2hlbGYiLHRydWUsZmFsc2VdLFsic2xvdHMiXV0sW1siaGRkLTM1IiwiIl0sWyJzaGVsZiIsZmFsc2UsZmFsc2VdLFsidmVudCJdXSxbWyJzc2QtMjUteDIiLCIiXSxbInNoZWxmIixmYWxzZSxmYWxzZV0sWyJ2ZW50Il1dLFtbImtleXN0b25lIiw2XSxbInRyYXkiLGZhbHNlXSxbInNsb3RzIl1dLFtbImJsYW5rIl0sWyJkcmF3ZXIiXSxbInZlbnQiXV0sW1siZmFuIiw4MF0sWyJ0cmF5IixmYWxzZV0sWyJ2ZW50Il1dXSwicHJpbnRlciI6Im1lZ2EtcHJvIiwiY3VzdG9tX2JlZCI6WzIxMCwyMTAsMjA1XSwic3RhbmRhcmQiOiJuYXJyb3ciLCJjdXN0b21fdyI6MTkyLCJyYWNrX3UiOjE2LCJyYWNrX2QiOjIwMCwicHJlc2V0IjoiY2xhc3NpYyIsImNvbG9ycyI6eyJmcmFtZSI6IiNGM0YxRUMiLCJwYW5lbCI6IiMyMzI0MjciLCJpbnNlcnQiOiIjRjdGN0Y0In0sInZlbnRzIjoiZ3JhZGUiLCJwYXR0ZXJuIjoiaGV4IiwidG9wX3N0eWxlIjoiZ3JpbGwtbG9nbyIsImxvZ29fdGV4dCI6IkhPTUVMQUIiLCJoZXhfZCI6OSwiZ3JhZGVfbWluIjowLjYsInJpbmciOjAuMiwiZmFkZV9jdXQiOjAuNjIsIm1lZGFsbGlvbiI6InBpbGwiLCJmcm9udF9sb2dvIjpmYWxzZSwiZnJvbnRfdGV4dCI6IiIsInVfbnVtYmVycyI6dHJ1ZSwid2luZG93X3N0eWxlIjoib3BlbiIsIm5hbWVwbGF0ZXMiOnRydWUsImxlZF9zdHJpcCI6dHJ1ZSwid2luZG93X2FsaWduIjoicmlnaHQiLCJmcm9udF9zY3Jld3MiOiJvdXRlciIsIm51dF9zaGFwZSI6ImhleCIsImN1c3RvbV9kZXZpY2UiOlsxNTAsMTUwLDQwXSwiZmlsbF9ibGFua3MiOnRydWUsInNpZGUiOiJtYWduZXQiLCJtYWduZXRzIjoiNngyIiwic2lkZV92ZW50cyI6ImFsbCIsInJlYXIiOiJjb3ZlciIsImZhbiI6ImJhc2UiLCJmZWV0X2giOjAsImZlZXRfaW5zZXQiOjAsImZpbHRlcnMiOmZhbHNlfQ==",
+ "catalogueIssues": [
+  [
+   "error",
+   null,
+   null,
+   "4 screws per faceplate need square nuts: hex pockets leave too thin a cassette web."
+  ],
+  [
+   "error",
+   null,
+   null,
+   "The layout needs 17 U but the rack has 16 U: remove a device or raise the height."
+  ],
+  [
+   "error",
+   0,
+   0,
+   "Dell Micro is 178 mm deep: this rack fits 165 mm in front of the rear posts. Raise the depth."
+  ],
+  [
+   "error",
+   0,
+   0,
+   "Dell Micro (182 mm) leaves no room for the status strip beside it: the 192 mm opening fits 180 mm with the strip."
+  ],
+  [
+   "error",
+   1,
+   1,
+   "The drawer slides on its own rails: the middle is the drawer box."
+  ],
+  [
+   "warn",
+   4,
+   1,
+   "The open shelf has nothing to stand on: give it a tray."
+  ],
+  [
+   "error",
+   6,
+   1,
+   "No room for a power brick behind Lite 8 PoE: the rack is too shallow."
+  ],
+  [
+   "error",
+   10,
+   1,
+   "A drawer box needs its drawer front."
+  ],
+  [
+   "warn",
+   null,
+   null,
+   "The base fan draws air from under the rack: give it 15 mm feet (now 0 mm)."
+  ],
+  [
+   "error",
+   0,
+   0,
+   "The base fan stands 25 mm into U1 and runs into Dell Micro: leave U1 empty."
+  ]
+ ],
+ "catalogueFixes": [
+  "eyJyb3dzIjpbW1siZGVsbC1taWNybyIsIngiXSxbInJhaWxzIl0sWyJ2ZW50Il1dLFtbImRyYXdlciIsMl0sWyJub25lIl0sWyJ2ZW50Il1dLFtbImZhbiIsOTJdLFsibm9uZSJdLFsidmVudCJdXSxbWyJicnVzaCJdLFsibm9uZSJdLFsic2xvdHMiXV0sW1sib3Blbi1zaGVsZiIsMV0sWyJub25lIl0sWyJ2ZW50Il1dLFtbInBpLXgyIiwiIl0sWyJzaGVsZiIsZmFsc2UsdHJ1ZV0sWyJ2ZW50Il1dLFtbImxpdGU4LXBvZSIsIiJdLFsic2hlbGYiLHRydWUsZmFsc2VdLFsic2xvdHMiXV0sW1siaGRkLTM1IiwiIl0sWyJzaGVsZiIsZmFsc2UsZmFsc2VdLFsidmVudCJdXSxbWyJzc2QtMjUteDIiLCIiXSxbInNoZWxmIixmYWxzZSxmYWxzZV0sWyJ2ZW50Il1dLFtbImtleXN0b25lIiw2XSxbInRyYXkiLGZhbHNlXSxbInNsb3RzIl1dLFtbImJsYW5rIl0sWyJkcmF3ZXIiXSxbInZlbnQiXV0sW1siZmFuIiw4MF0sWyJ0cmF5IixmYWxzZV0sWyJ2ZW50Il1dXSwicHJpbnRlciI6Im1lZ2EtcHJvIiwiY3VzdG9tX2JlZCI6WzIxMCwyMTAsMjA1XSwic3RhbmRhcmQiOiJuYXJyb3ciLCJjdXN0b21fdyI6MTkyLCJyYWNrX3UiOjE2LCJyYWNrX2QiOjIwMCwicHJlc2V0IjoiY2xhc3NpYyIsImNvbG9ycyI6eyJmcmFtZSI6IiNGM0YxRUMiLCJwYW5lbCI6IiMyMzI0MjciLCJpbnNlcnQiOiIjRjdGN0Y0In0sInZlbnRzIjoiZ3JhZGUiLCJwYXR0ZXJuIjoiaGV4IiwidG9wX3N0eWxlIjoiZ3JpbGwtbG9nbyIsImxvZ29fdGV4dCI6IkhPTUVMQUIiLCJoZXhfZCI6OSwiZ3JhZGVfbWluIjowLjYsInJpbmciOjAuMiwiZmFkZV9jdXQiOjAuNjIsIm1lZGFsbGlvbiI6InBpbGwiLCJmcm9udF9sb2dvIjpmYWxzZSwiZnJvbnRfdGV4dCI6IiIsInVfbnVtYmVycyI6dHJ1ZSwid2luZG93X3N0eWxlIjoib3BlbiIsIm5hbWVwbGF0ZXMiOnRydWUsImxlZF9zdHJpcCI6dHJ1ZSwid2luZG93X2FsaWduIjoicmlnaHQiLCJmcm9udF9zY3Jld3MiOiJtaWRkbGUiLCJudXRfc2hhcGUiOiJoZXgiLCJjdXN0b21fZGV2aWNlIjpbMTUwLDE1MCw0MF0sImZpbGxfYmxhbmtzIjp0cnVlLCJzaWRlIjoibWFnbmV0IiwibWFnbmV0cyI6IjZ4MiIsInNpZGVfdmVudHMiOiJhbGwiLCJyZWFyIjoiY292ZXIiLCJmYW4iOiJiYXNlIiwiZmVldF9oIjowLCJmZWV0X2luc2V0IjowLCJmaWx0ZXJzIjpmYWxzZX0=",
+  null,
+  "eyJyb3dzIjpbW1siZGVsbC1taWNybyIsIngiXSxbInJhaWxzIl0sWyJ2ZW50Il1dLFtbImRyYXdlciIsMl0sWyJub25lIl0sWyJ2ZW50Il1dLFtbImZhbiIsOTJdLFsibm9uZSJdLFsidmVudCJdXSxbWyJicnVzaCJdLFsibm9uZSJdLFsic2xvdHMiXV0sW1sib3Blbi1zaGVsZiIsMV0sWyJub25lIl0sWyJ2ZW50Il1dLFtbInBpLXgyIiwiIl0sWyJzaGVsZiIsZmFsc2UsdHJ1ZV0sWyJ2ZW50Il1dLFtbImxpdGU4LXBvZSIsIiJdLFsic2hlbGYiLHRydWUsZmFsc2VdLFsic2xvdHMiXV0sW1siaGRkLTM1IiwiIl0sWyJzaGVsZiIsZmFsc2UsZmFsc2VdLFsidmVudCJdXSxbWyJzc2QtMjUteDIiLCIiXSxbInNoZWxmIixmYWxzZSxmYWxzZV0sWyJ2ZW50Il1dLFtbImtleXN0b25lIiw2XSxbInRyYXkiLGZhbHNlXSxbInNsb3RzIl1dLFtbImJsYW5rIl0sWyJkcmF3ZXIiXSxbInZlbnQiXV0sW1siZmFuIiw4MF0sWyJ0cmF5IixmYWxzZV0sWyJ2ZW50Il1dXSwicHJpbnRlciI6Im1lZ2EtcHJvIiwiY3VzdG9tX2JlZCI6WzIxMCwyMTAsMjA1XSwic3RhbmRhcmQiOiJuYXJyb3ciLCJjdXN0b21fdyI6MTkyLCJyYWNrX3UiOjE2LCJyYWNrX2QiOjIxNSwicHJlc2V0IjoiY2xhc3NpYyIsImNvbG9ycyI6eyJmcmFtZSI6IiNGM0YxRUMiLCJwYW5lbCI6IiMyMzI0MjciLCJpbnNlcnQiOiIjRjdGN0Y0In0sInZlbnRzIjoiZ3JhZGUiLCJwYXR0ZXJuIjoiaGV4IiwidG9wX3N0eWxlIjoiZ3JpbGwtbG9nbyIsImxvZ29fdGV4dCI6IkhPTUVMQUIiLCJoZXhfZCI6OSwiZ3JhZGVfbWluIjowLjYsInJpbmciOjAuMiwiZmFkZV9jdXQiOjAuNjIsIm1lZGFsbGlvbiI6InBpbGwiLCJmcm9udF9sb2dvIjpmYWxzZSwiZnJvbnRfdGV4dCI6IiIsInVfbnVtYmVycyI6dHJ1ZSwid2luZG93X3N0eWxlIjoib3BlbiIsIm5hbWVwbGF0ZXMiOnRydWUsImxlZF9zdHJpcCI6dHJ1ZSwid2luZG93X2FsaWduIjoicmlnaHQiLCJmcm9udF9zY3Jld3MiOiJvdXRlciIsIm51dF9zaGFwZSI6ImhleCIsImN1c3RvbV9kZXZpY2UiOlsxNTAsMTUwLDQwXSwiZmlsbF9ibGFua3MiOnRydWUsInNpZGUiOiJtYWduZXQiLCJtYWduZXRzIjoiNngyIiwic2lkZV92ZW50cyI6ImFsbCIsInJlYXIiOiJjb3ZlciIsImZhbiI6ImJhc2UiLCJmZWV0X2giOjAsImZlZXRfaW5zZXQiOjAsImZpbHRlcnMiOmZhbHNlfQ==",
+  "eyJyb3dzIjpbW1siZGVsbC1taWNybyIsIngiXSxbInJhaWxzIl0sWyJ2ZW50Il1dLFtbImRyYXdlciIsMl0sWyJub25lIl0sWyJ2ZW50Il1dLFtbImZhbiIsOTJdLFsibm9uZSJdLFsidmVudCJdXSxbWyJicnVzaCJdLFsibm9uZSJdLFsic2xvdHMiXV0sW1sib3Blbi1zaGVsZiIsMV0sWyJub25lIl0sWyJ2ZW50Il1dLFtbInBpLXgyIiwiIl0sWyJzaGVsZiIsZmFsc2UsdHJ1ZV0sWyJ2ZW50Il1dLFtbImxpdGU4LXBvZSIsIiJdLFsic2hlbGYiLHRydWUsZmFsc2VdLFsic2xvdHMiXV0sW1siaGRkLTM1IiwiIl0sWyJzaGVsZiIsZmFsc2UsZmFsc2VdLFsidmVudCJdXSxbWyJzc2QtMjUteDIiLCIiXSxbInNoZWxmIixmYWxzZSxmYWxzZV0sWyJ2ZW50Il1dLFtbImtleXN0b25lIiw2XSxbInRyYXkiLGZhbHNlXSxbInNsb3RzIl1dLFtbImJsYW5rIl0sWyJkcmF3ZXIiXSxbInZlbnQiXV0sW1siZmFuIiw4MF0sWyJ0cmF5IixmYWxzZV0sWyJ2ZW50Il1dXSwicHJpbnRlciI6Im1lZ2EtcHJvIiwiY3VzdG9tX2JlZCI6WzIxMCwyMTAsMjA1XSwic3RhbmRhcmQiOiJuYXJyb3ciLCJjdXN0b21fdyI6MTkyLCJyYWNrX3UiOjE2LCJyYWNrX2QiOjIwMCwicHJlc2V0IjoiY2xhc3NpYyIsImNvbG9ycyI6eyJmcmFtZSI6IiNGM0YxRUMiLCJwYW5lbCI6IiMyMzI0MjciLCJpbnNlcnQiOiIjRjdGN0Y0In0sInZlbnRzIjoiZ3JhZGUiLCJwYXR0ZXJuIjoiaGV4IiwidG9wX3N0eWxlIjoiZ3JpbGwtbG9nbyIsImxvZ29fdGV4dCI6IkhPTUVMQUIiLCJoZXhfZCI6OSwiZ3JhZGVfbWluIjowLjYsInJpbmciOjAuMiwiZmFkZV9jdXQiOjAuNjIsIm1lZGFsbGlvbiI6InBpbGwiLCJmcm9udF9sb2dvIjpmYWxzZSwiZnJvbnRfdGV4dCI6IiIsInVfbnVtYmVycyI6dHJ1ZSwid2luZG93X3N0eWxlIjoib3BlbiIsIm5hbWVwbGF0ZXMiOnRydWUsImxlZF9zdHJpcCI6ZmFsc2UsIndpbmRvd19hbGlnbiI6InJpZ2h0IiwiZnJvbnRfc2NyZXdzIjoib3V0ZXIiLCJudXRfc2hhcGUiOiJoZXgiLCJjdXN0b21fZGV2aWNlIjpbMTUwLDE1MCw0MF0sImZpbGxfYmxhbmtzIjp0cnVlLCJzaWRlIjoibWFnbmV0IiwibWFnbmV0cyI6IjZ4MiIsInNpZGVfdmVudHMiOiJhbGwiLCJyZWFyIjoiY292ZXIiLCJmYW4iOiJiYXNlIiwiZmVldF9oIjowLCJmZWV0X2luc2V0IjowLCJmaWx0ZXJzIjpmYWxzZX0=",
+  "eyJyb3dzIjpbW1siZGVsbC1taWNybyIsIngiXSxbInJhaWxzIl0sWyJ2ZW50Il1dLFtbImRyYXdlciIsMl0sWyJkcmF3ZXIiXSxbInZlbnQiXV0sW1siZmFuIiw5Ml0sWyJub25lIl0sWyJ2ZW50Il1dLFtbImJydXNoIl0sWyJub25lIl0sWyJzbG90cyJdXSxbWyJvcGVuLXNoZWxmIiwxXSxbIm5vbmUiXSxbInZlbnQiXV0sW1sicGkteDIiLCIiXSxbInNoZWxmIixmYWxzZSx0cnVlXSxbInZlbnQiXV0sW1sibGl0ZTgtcG9lIiwiIl0sWyJzaGVsZiIsdHJ1ZSxmYWxzZV0sWyJzbG90cyJdXSxbWyJoZGQtMzUiLCIiXSxbInNoZWxmIixmYWxzZSxmYWxzZV0sWyJ2ZW50Il1dLFtbInNzZC0yNS14MiIsIiJdLFsic2hlbGYiLGZhbHNlLGZhbHNlXSxbInZlbnQiXV0sW1sia2V5c3RvbmUiLDZdLFsidHJheSIsZmFsc2VdLFsic2xvdHMiXV0sW1siYmxhbmsiXSxbImRyYXdlciJdLFsidmVudCJdXSxbWyJmYW4iLDgwXSxbInRyYXkiLGZhbHNlXSxbInZlbnQiXV1dLCJwcmludGVyIjoibWVnYS1wcm8iLCJjdXN0b21fYmVkIjpbMjEwLDIxMCwyMDVdLCJzdGFuZGFyZCI6Im5hcnJvdyIsImN1c3RvbV93IjoxOTIsInJhY2tfdSI6MTYsInJhY2tfZCI6MjAwLCJwcmVzZXQiOiJjbGFzc2ljIiwiY29sb3JzIjp7ImZyYW1lIjoiI0YzRjFFQyIsInBhbmVsIjoiIzIzMjQyNyIsImluc2VydCI6IiNGN0Y3RjQifSwidmVudHMiOiJncmFkZSIsInBhdHRlcm4iOiJoZXgiLCJ0b3Bfc3R5bGUiOiJncmlsbC1sb2dvIiwibG9nb190ZXh0IjoiSE9NRUxBQiIsImhleF9kIjo5LCJncmFkZV9taW4iOjAuNiwicmluZyI6MC4yLCJmYWRlX2N1dCI6MC42MiwibWVkYWxsaW9uIjoicGlsbCIsImZyb250X2xvZ28iOmZhbHNlLCJmcm9udF90ZXh0IjoiIiwidV9udW1iZXJzIjp0cnVlLCJ3aW5kb3dfc3R5bGUiOiJvcGVuIiwibmFtZXBsYXRlcyI6dHJ1ZSwibGVkX3N0cmlwIjp0cnVlLCJ3aW5kb3dfYWxpZ24iOiJyaWdodCIsImZyb250X3NjcmV3cyI6Im91dGVyIiwibnV0X3NoYXBlIjoiaGV4IiwiY3VzdG9tX2RldmljZSI6WzE1MCwxNTAsNDBdLCJmaWxsX2JsYW5rcyI6dHJ1ZSwic2lkZSI6Im1hZ25ldCIsIm1hZ25ldHMiOiI2eDIiLCJzaWRlX3ZlbnRzIjoiYWxsIiwicmVhciI6ImNvdmVyIiwiZmFuIjoiYmFzZSIsImZlZXRfaCI6MCwiZmVldF9pbnNldCI6MCwiZmlsdGVycyI6ZmFsc2V9",
+  "eyJyb3dzIjpbW1siZGVsbC1taWNybyIsIngiXSxbInJhaWxzIl0sWyJ2ZW50Il1dLFtbImRyYXdlciIsMl0sWyJub25lIl0sWyJ2ZW50Il1dLFtbImZhbiIsOTJdLFsibm9uZSJdLFsidmVudCJdXSxbWyJicnVzaCJdLFsibm9uZSJdLFsic2xvdHMiXV0sW1sib3Blbi1zaGVsZiIsMV0sWyJ0cmF5Iix0cnVlXSxbInZlbnQiXV0sW1sicGkteDIiLCIiXSxbInNoZWxmIixmYWxzZSx0cnVlXSxbInZlbnQiXV0sW1sibGl0ZTgtcG9lIiwiIl0sWyJzaGVsZiIsdHJ1ZSxmYWxzZV0sWyJzbG90cyJdXSxbWyJoZGQtMzUiLCIiXSxbInNoZWxmIixmYWxzZSxmYWxzZV0sWyJ2ZW50Il1dLFtbInNzZC0yNS14MiIsIiJdLFsic2hlbGYiLGZhbHNlLGZhbHNlXSxbInZlbnQiXV0sW1sia2V5c3RvbmUiLDZdLFsidHJheSIsZmFsc2VdLFsic2xvdHMiXV0sW1siYmxhbmsiXSxbImRyYXdlciJdLFsidmVudCJdXSxbWyJmYW4iLDgwXSxbInRyYXkiLGZhbHNlXSxbInZlbnQiXV1dLCJwcmludGVyIjoibWVnYS1wcm8iLCJjdXN0b21fYmVkIjpbMjEwLDIxMCwyMDVdLCJzdGFuZGFyZCI6Im5hcnJvdyIsImN1c3RvbV93IjoxOTIsInJhY2tfdSI6MTYsInJhY2tfZCI6MjAwLCJwcmVzZXQiOiJjbGFzc2ljIiwiY29sb3JzIjp7ImZyYW1lIjoiI0YzRjFFQyIsInBhbmVsIjoiIzIzMjQyNyIsImluc2VydCI6IiNGN0Y3RjQifSwidmVudHMiOiJncmFkZSIsInBhdHRlcm4iOiJoZXgiLCJ0b3Bfc3R5bGUiOiJncmlsbC1sb2dvIiwibG9nb190ZXh0IjoiSE9NRUxBQiIsImhleF9kIjo5LCJncmFkZV9taW4iOjAuNiwicmluZyI6MC4yLCJmYWRlX2N1dCI6MC42MiwibWVkYWxsaW9uIjoicGlsbCIsImZyb250X2xvZ28iOmZhbHNlLCJmcm9udF90ZXh0IjoiIiwidV9udW1iZXJzIjp0cnVlLCJ3aW5kb3dfc3R5bGUiOiJvcGVuIiwibmFtZXBsYXRlcyI6dHJ1ZSwibGVkX3N0cmlwIjp0cnVlLCJ3aW5kb3dfYWxpZ24iOiJyaWdodCIsImZyb250X3NjcmV3cyI6Im91dGVyIiwibnV0X3NoYXBlIjoiaGV4IiwiY3VzdG9tX2RldmljZSI6WzE1MCwxNTAsNDBdLCJmaWxsX2JsYW5rcyI6dHJ1ZSwic2lkZSI6Im1hZ25ldCIsIm1hZ25ldHMiOiI2eDIiLCJzaWRlX3ZlbnRzIjoiYWxsIiwicmVhciI6ImNvdmVyIiwiZmFuIjoiYmFzZSIsImZlZXRfaCI6MCwiZmVldF9pbnNldCI6MCwiZmlsdGVycyI6ZmFsc2V9",
+  "eyJyb3dzIjpbW1siZGVsbC1taWNybyIsIngiXSxbInJhaWxzIl0sWyJ2ZW50Il1dLFtbImRyYXdlciIsMl0sWyJub25lIl0sWyJ2ZW50Il1dLFtbImZhbiIsOTJdLFsibm9uZSJdLFsidmVudCJdXSxbWyJicnVzaCJdLFsibm9uZSJdLFsic2xvdHMiXV0sW1sib3Blbi1zaGVsZiIsMV0sWyJub25lIl0sWyJ2ZW50Il1dLFtbInBpLXgyIiwiIl0sWyJzaGVsZiIsZmFsc2UsdHJ1ZV0sWyJ2ZW50Il1dLFtbImxpdGU4LXBvZSIsIiJdLFsic2hlbGYiLGZhbHNlLGZhbHNlXSxbInNsb3RzIl1dLFtbImhkZC0zNSIsIiJdLFsic2hlbGYiLGZhbHNlLGZhbHNlXSxbInZlbnQiXV0sW1sic3NkLTI1LXgyIiwiIl0sWyJzaGVsZiIsZmFsc2UsZmFsc2VdLFsidmVudCJdXSxbWyJrZXlzdG9uZSIsNl0sWyJ0cmF5IixmYWxzZV0sWyJzbG90cyJdXSxbWyJibGFuayJdLFsiZHJhd2VyIl0sWyJ2ZW50Il1dLFtbImZhbiIsODBdLFsidHJheSIsZmFsc2VdLFsidmVudCJdXV0sInByaW50ZXIiOiJtZWdhLXBybyIsImN1c3RvbV9iZWQiOlsyMTAsMjEwLDIwNV0sInN0YW5kYXJkIjoibmFycm93IiwiY3VzdG9tX3ciOjE5MiwicmFja191IjoxNiwicmFja19kIjoyMDAsInByZXNldCI6ImNsYXNzaWMiLCJjb2xvcnMiOnsiZnJhbWUiOiIjRjNGMUVDIiwicGFuZWwiOiIjMjMyNDI3IiwiaW5zZXJ0IjoiI0Y3RjdGNCJ9LCJ2ZW50cyI6ImdyYWRlIiwicGF0dGVybiI6ImhleCIsInRvcF9zdHlsZSI6ImdyaWxsLWxvZ28iLCJsb2dvX3RleHQiOiJIT01FTEFCIiwiaGV4X2QiOjksImdyYWRlX21pbiI6MC42LCJyaW5nIjowLjIsImZhZGVfY3V0IjowLjYyLCJtZWRhbGxpb24iOiJwaWxsIiwiZnJvbnRfbG9nbyI6ZmFsc2UsImZyb250X3RleHQiOiIiLCJ1X251bWJlcnMiOnRydWUsIndpbmRvd19zdHlsZSI6Im9wZW4iLCJuYW1lcGxhdGVzIjp0cnVlLCJsZWRfc3RyaXAiOnRydWUsIndpbmRvd19hbGlnbiI6InJpZ2h0IiwiZnJvbnRfc2NyZXdzIjoib3V0ZXIiLCJudXRfc2hhcGUiOiJoZXgiLCJjdXN0b21fZGV2aWNlIjpbMTUwLDE1MCw0MF0sImZpbGxfYmxhbmtzIjp0cnVlLCJzaWRlIjoibWFnbmV0IiwibWFnbmV0cyI6IjZ4MiIsInNpZGVfdmVudHMiOiJhbGwiLCJyZWFyIjoiY292ZXIiLCJmYW4iOiJiYXNlIiwiZmVldF9oIjowLCJmZWV0X2luc2V0IjowLCJmaWx0ZXJzIjpmYWxzZX0=",
+  "eyJyb3dzIjpbW1siZGVsbC1taWNybyIsIngiXSxbInJhaWxzIl0sWyJ2ZW50Il1dLFtbImRyYXdlciIsMl0sWyJub25lIl0sWyJ2ZW50Il1dLFtbImZhbiIsOTJdLFsibm9uZSJdLFsidmVudCJdXSxbWyJicnVzaCJdLFsibm9uZSJdLFsic2xvdHMiXV0sW1sib3Blbi1zaGVsZiIsMV0sWyJub25lIl0sWyJ2ZW50Il1dLFtbInBpLXgyIiwiIl0sWyJzaGVsZiIsZmFsc2UsdHJ1ZV0sWyJ2ZW50Il1dLFtbImxpdGU4LXBvZSIsIiJdLFsic2hlbGYiLHRydWUsZmFsc2VdLFsic2xvdHMiXV0sW1siaGRkLTM1IiwiIl0sWyJzaGVsZiIsZmFsc2UsZmFsc2VdLFsidmVudCJdXSxbWyJzc2QtMjUteDIiLCIiXSxbInNoZWxmIixmYWxzZSxmYWxzZV0sWyJ2ZW50Il1dLFtbImtleXN0b25lIiw2XSxbInRyYXkiLGZhbHNlXSxbInNsb3RzIl1dLFtbImJsYW5rIl0sWyJub25lIl0sWyJ2ZW50Il1dLFtbImZhbiIsODBdLFsidHJheSIsZmFsc2VdLFsidmVudCJdXV0sInByaW50ZXIiOiJtZWdhLXBybyIsImN1c3RvbV9iZWQiOlsyMTAsMjEwLDIwNV0sInN0YW5kYXJkIjoibmFycm93IiwiY3VzdG9tX3ciOjE5MiwicmFja191IjoxNiwicmFja19kIjoyMDAsInByZXNldCI6ImNsYXNzaWMiLCJjb2xvcnMiOnsiZnJhbWUiOiIjRjNGMUVDIiwicGFuZWwiOiIjMjMyNDI3IiwiaW5zZXJ0IjoiI0Y3RjdGNCJ9LCJ2ZW50cyI6ImdyYWRlIiwicGF0dGVybiI6ImhleCIsInRvcF9zdHlsZSI6ImdyaWxsLWxvZ28iLCJsb2dvX3RleHQiOiJIT01FTEFCIiwiaGV4X2QiOjksImdyYWRlX21pbiI6MC42LCJyaW5nIjowLjIsImZhZGVfY3V0IjowLjYyLCJtZWRhbGxpb24iOiJwaWxsIiwiZnJvbnRfbG9nbyI6ZmFsc2UsImZyb250X3RleHQiOiIiLCJ1X251bWJlcnMiOnRydWUsIndpbmRvd19zdHlsZSI6Im9wZW4iLCJuYW1lcGxhdGVzIjp0cnVlLCJsZWRfc3RyaXAiOnRydWUsIndpbmRvd19hbGlnbiI6InJpZ2h0IiwiZnJvbnRfc2NyZXdzIjoib3V0ZXIiLCJudXRfc2hhcGUiOiJoZXgiLCJjdXN0b21fZGV2aWNlIjpbMTUwLDE1MCw0MF0sImZpbGxfYmxhbmtzIjp0cnVlLCJzaWRlIjoibWFnbmV0IiwibWFnbmV0cyI6IjZ4MiIsInNpZGVfdmVudHMiOiJhbGwiLCJyZWFyIjoiY292ZXIiLCJmYW4iOiJiYXNlIiwiZmVldF9oIjowLCJmZWV0X2luc2V0IjowLCJmaWx0ZXJzIjpmYWxzZX0=",
+  "eyJyb3dzIjpbW1siZGVsbC1taWNybyIsIngiXSxbInJhaWxzIl0sWyJ2ZW50Il1dLFtbImRyYXdlciIsMl0sWyJub25lIl0sWyJ2ZW50Il1dLFtbImZhbiIsOTJdLFsibm9uZSJdLFsidmVudCJdXSxbWyJicnVzaCJdLFsibm9uZSJdLFsic2xvdHMiXV0sW1sib3Blbi1zaGVsZiIsMV0sWyJub25lIl0sWyJ2ZW50Il1dLFtbInBpLXgyIiwiIl0sWyJzaGVsZiIsZmFsc2UsdHJ1ZV0sWyJ2ZW50Il1dLFtbImxpdGU4LXBvZSIsIiJdLFsic2hlbGYiLHRydWUsZmFsc2VdLFsic2xvdHMiXV0sW1siaGRkLTM1IiwiIl0sWyJzaGVsZiIsZmFsc2UsZmFsc2VdLFsidmVudCJdXSxbWyJzc2QtMjUteDIiLCIiXSxbInNoZWxmIixmYWxzZSxmYWxzZV0sWyJ2ZW50Il1dLFtbImtleXN0b25lIiw2XSxbInRyYXkiLGZhbHNlXSxbInNsb3RzIl1dLFtbImJsYW5rIl0sWyJkcmF3ZXIiXSxbInZlbnQiXV0sW1siZmFuIiw4MF0sWyJ0cmF5IixmYWxzZV0sWyJ2ZW50Il1dXSwicHJpbnRlciI6Im1lZ2EtcHJvIiwiY3VzdG9tX2JlZCI6WzIxMCwyMTAsMjA1XSwic3RhbmRhcmQiOiJuYXJyb3ciLCJjdXN0b21fdyI6MTkyLCJyYWNrX3UiOjE2LCJyYWNrX2QiOjIwMCwicHJlc2V0IjoiY2xhc3NpYyIsImNvbG9ycyI6eyJmcmFtZSI6IiNGM0YxRUMiLCJwYW5lbCI6IiMyMzI0MjciLCJpbnNlcnQiOiIjRjdGN0Y0In0sInZlbnRzIjoiZ3JhZGUiLCJwYXR0ZXJuIjoiaGV4IiwidG9wX3N0eWxlIjoiZ3JpbGwtbG9nbyIsImxvZ29fdGV4dCI6IkhPTUVMQUIiLCJoZXhfZCI6OSwiZ3JhZGVfbWluIjowLjYsInJpbmciOjAuMiwiZmFkZV9jdXQiOjAuNjIsIm1lZGFsbGlvbiI6InBpbGwiLCJmcm9udF9sb2dvIjpmYWxzZSwiZnJvbnRfdGV4dCI6IiIsInVfbnVtYmVycyI6dHJ1ZSwid2luZG93X3N0eWxlIjoib3BlbiIsIm5hbWVwbGF0ZXMiOnRydWUsImxlZF9zdHJpcCI6dHJ1ZSwid2luZG93X2FsaWduIjoicmlnaHQiLCJmcm9udF9zY3Jld3MiOiJvdXRlciIsIm51dF9zaGFwZSI6ImhleCIsImN1c3RvbV9kZXZpY2UiOlsxNTAsMTUwLDQwXSwiZmlsbF9ibGFua3MiOnRydWUsInNpZGUiOiJtYWduZXQiLCJtYWduZXRzIjoiNngyIiwic2lkZV92ZW50cyI6ImFsbCIsInJlYXIiOiJjb3ZlciIsImZhbiI6ImJhc2UiLCJmZWV0X2giOjE1LCJmZWV0X2luc2V0IjowLCJmaWx0ZXJzIjpmYWxzZX0=",
+  "eyJyb3dzIjpbW1siZGVsbC1taWNybyIsIngiXSxbInJhaWxzIl0sWyJ2ZW50Il1dLFtbImRyYXdlciIsMl0sWyJub25lIl0sWyJ2ZW50Il1dLFtbImZhbiIsOTJdLFsibm9uZSJdLFsidmVudCJdXSxbWyJicnVzaCJdLFsibm9uZSJdLFsic2xvdHMiXV0sW1sib3Blbi1zaGVsZiIsMV0sWyJub25lIl0sWyJ2ZW50Il1dLFtbInBpLXgyIiwiIl0sWyJzaGVsZiIsZmFsc2UsdHJ1ZV0sWyJ2ZW50Il1dLFtbImxpdGU4LXBvZSIsIiJdLFsic2hlbGYiLHRydWUsZmFsc2VdLFsic2xvdHMiXV0sW1siaGRkLTM1IiwiIl0sWyJzaGVsZiIsZmFsc2UsZmFsc2VdLFsidmVudCJdXSxbWyJzc2QtMjUteDIiLCIiXSxbInNoZWxmIixmYWxzZSxmYWxzZV0sWyJ2ZW50Il1dLFtbImtleXN0b25lIiw2XSxbInRyYXkiLGZhbHNlXSxbInNsb3RzIl1dLFtbImJsYW5rIl0sWyJkcmF3ZXIiXSxbInZlbnQiXV0sW1siZmFuIiw4MF0sWyJ0cmF5IixmYWxzZV0sWyJ2ZW50Il1dXSwicHJpbnRlciI6Im1lZ2EtcHJvIiwiY3VzdG9tX2JlZCI6WzIxMCwyMTAsMjA1XSwic3RhbmRhcmQiOiJuYXJyb3ciLCJjdXN0b21fdyI6MTkyLCJyYWNrX3UiOjE2LCJyYWNrX2QiOjIwMCwicHJlc2V0IjoiY2xhc3NpYyIsImNvbG9ycyI6eyJmcmFtZSI6IiNGM0YxRUMiLCJwYW5lbCI6IiMyMzI0MjciLCJpbnNlcnQiOiIjRjdGN0Y0In0sInZlbnRzIjoiZ3JhZGUiLCJwYXR0ZXJuIjoiaGV4IiwidG9wX3N0eWxlIjoiZ3JpbGwtbG9nbyIsImxvZ29fdGV4dCI6IkhPTUVMQUIiLCJoZXhfZCI6OSwiZ3JhZGVfbWluIjowLjYsInJpbmciOjAuMiwiZmFkZV9jdXQiOjAuNjIsIm1lZGFsbGlvbiI6InBpbGwiLCJmcm9udF9sb2dvIjpmYWxzZSwiZnJvbnRfdGV4dCI6IiIsInVfbnVtYmVycyI6dHJ1ZSwid2luZG93X3N0eWxlIjoib3BlbiIsIm5hbWVwbGF0ZXMiOnRydWUsImxlZF9zdHJpcCI6dHJ1ZSwid2luZG93X2FsaWduIjoicmlnaHQiLCJmcm9udF9zY3Jld3MiOiJvdXRlciIsIm51dF9zaGFwZSI6ImhleCIsImN1c3RvbV9kZXZpY2UiOlsxNTAsMTUwLDQwXSwiZmlsbF9ibGFua3MiOnRydWUsInNpZGUiOiJtYWduZXQiLCJtYWduZXRzIjoiNngyIiwic2lkZV92ZW50cyI6ImFsbCIsInJlYXIiOiJjb3ZlciIsImZhbiI6Im5vbmUiLCJmZWV0X2giOjAsImZlZXRfaW5zZXQiOjAsImZpbHRlcnMiOmZhbHNlfQ=="
+ ],
+ "catalogueParams": {
+  "printer": "mega-pro",
+  "custom_bed": [
+   210,
+   210,
+   205
+  ],
+  "standard": "narrow",
+  "custom_w": 192,
+  "rack_u": 16,
+  "rack_d": 200,
+  "preset": "classic",
+  "vents": "grade",
+  "pattern": "hex",
+  "top_style": "grill-logo",
+  "logo_text": "HOMELAB",
+  "hex_d": 9,
+  "grade_min": 0.6,
+  "ring": 0.2,
+  "fade_cut": 0.62,
+  "medallion": "pill",
+  "front_logo": false,
+  "front_text": "",
+  "u_numbers": true,
+  "window_style": "open",
+  "nameplates": true,
+  "led_strip": true,
+  "window_align": "right",
+  "front_screws": "outer",
+  "nut_shape": "hex",
+  "custom_device": [
+   150,
+   150,
+   40
+  ],
+  "fill_blanks": false,
+  "side": "magnet",
+  "magnets": "6x2",
+  "side_vents": "all",
+  "rear": "cover",
+  "fan": "base",
+  "feet_h": 0,
+  "feet_inset": 0,
+  "filters": false,
+  "slots": [
+   [
+    [
+     "dell-micro",
+     ""
+    ],
+    [
+     "rails"
+    ],
+    [
+     "vent"
+    ]
+   ],
+   [
+    [
+     "drawer",
+     2
+    ],
+    [
+     "none"
+    ],
+    [
+     "vent"
+    ]
+   ],
+   [
+    [
+     "fan",
+     92
+    ],
+    [
+     "none"
+    ],
+    [
+     "vent"
+    ]
+   ],
+   [
+    [
+     "brush"
+    ],
+    [
+     "none"
+    ],
+    [
+     "slots"
+    ]
+   ],
+   [
+    [
+     "open-shelf",
+     1
+    ],
+    [
+     "none"
+    ],
+    [
+     "vent"
+    ]
+   ],
+   [
+    [
+     "pi-x2",
+     ""
+    ],
+    [
+     "shelf",
+     false,
+     true
+    ],
+    [
+     "vent"
+    ]
+   ],
+   [
+    [
+     "lite8-poe",
+     ""
+    ],
+    [
+     "shelf",
+     true,
+     false
+    ],
+    [
+     "slots"
+    ]
+   ],
+   [
+    [
+     "hdd-35",
+     ""
+    ],
+    [
+     "shelf",
+     false,
+     false
+    ],
+    [
+     "vent"
+    ]
+   ],
+   [
+    [
+     "ssd-25-x2",
+     ""
+    ],
+    [
+     "shelf",
+     false,
+     false
+    ],
+    [
+     "vent"
+    ]
+   ],
+   [
+    [
+     "keystone",
+     6
+    ],
+    [
+     "tray",
+     false
+    ],
+    [
+     "slots"
+    ]
+   ],
+   [
+    [
+     "blank"
+    ],
+    [
+     "drawer"
+    ],
+    [
+     "vent"
+    ]
+   ],
+   [
+    [
+     "fan",
+     80
+    ],
+    [
+     "tray",
+     false
+    ],
+    [
+     "vent"
+    ]
+   ]
+  ],
+  "show_sides": true
+ },
+ "catalogueParts": [
+  [
+   "Fit test (print first: nuts, M6 holes, splice, inserts, cap)",
+   1,
+   {
+    "part": "fit-test"
+   }
+  ],
+  [
+   "Post, 4U piece 1, front left (strip slot, U numbers)",
+   1,
+   {
+    "part": "post",
+    "piece": 0,
+    "right": false
+   }
+  ],
+  [
+   "Post, 4U piece 1, rear right",
+   1,
+   {
+    "part": "post",
+    "piece": 0,
+    "right": false,
+    "front": false
+   }
+  ],
+  [
+   "Post, 4U piece 1, front right + rear left",
+   2,
+   {
+    "part": "post",
+    "piece": 0,
+    "right": true
+   }
+  ],
+  [
+   "Status strip carrier, 4U piece 1",
+   1,
+   {
+    "part": "strip-carrier",
+    "piece": 0
+   }
+  ],
+  [
+   "Post, 4U piece 2, front left (strip slot, U numbers)",
+   1,
+   {
+    "part": "post",
+    "piece": 1,
+    "right": false
+   }
+  ],
+  [
+   "Post, 4U piece 2, rear right",
+   1,
+   {
+    "part": "post",
+    "piece": 1,
+    "right": false,
+    "front": false
+   }
+  ],
+  [
+   "Post, 4U piece 2, front right + rear left",
+   2,
+   {
+    "part": "post",
+    "piece": 1,
+    "right": true
+   }
+  ],
+  [
+   "Status strip carrier, 4U piece 2",
+   1,
+   {
+    "part": "strip-carrier",
+    "piece": 1
+   }
+  ],
+  [
+   "Post, 4U piece 3, front left (strip slot, U numbers)",
+   1,
+   {
+    "part": "post",
+    "piece": 2,
+    "right": false
+   }
+  ],
+  [
+   "Post, 4U piece 3, rear right",
+   1,
+   {
+    "part": "post",
+    "piece": 2,
+    "right": false,
+    "front": false
+   }
+  ],
+  [
+   "Post, 4U piece 3, front right + rear left",
+   2,
+   {
+    "part": "post",
+    "piece": 2,
+    "right": true
+   }
+  ],
+  [
+   "Status strip carrier, 4U piece 3",
+   1,
+   {
+    "part": "strip-carrier",
+    "piece": 2
+   }
+  ],
+  [
+   "Post, 4U piece 4, front left (strip slot, U numbers)",
+   1,
+   {
+    "part": "post",
+    "piece": 3,
+    "right": false
+   }
+  ],
+  [
+   "Post, 4U piece 4, rear right",
+   1,
+   {
+    "part": "post",
+    "piece": 3,
+    "right": false,
+    "front": false
+   }
+  ],
+  [
+   "Post, 4U piece 4, front right + rear left",
+   2,
+   {
+    "part": "post",
+    "piece": 3,
+    "right": true
+   }
+  ],
+  [
+   "Status strip carrier, 4U piece 4",
+   1,
+   {
+    "part": "strip-carrier",
+    "piece": 3
+   }
+  ],
+  [
+   "Cross beam, top",
+   2,
+   {
+    "part": "cross-beam"
+   }
+  ],
+  [
+   "Cross beam, base",
+   2,
+   {
+    "part": "cross-beam",
+    "base": true
+   }
+  ],
+  [
+   "Side beam, top (grip)",
+   2,
+   {
+    "part": "side-beam",
+    "grip": true
+   }
+  ],
+  [
+   "Side beam, base",
+   2,
+   {
+    "part": "side-beam",
+    "grip": false
+   }
+  ],
+  [
+   "Top plate",
+   1,
+   {
+    "part": "top-plate"
+   }
+  ],
+  [
+   "Base plate (fan)",
+   1,
+   {
+    "part": "base-plate"
+   }
+  ],
+  [
+   "Side panel, 4U piece 1",
+   2,
+   {
+    "part": "side-panel",
+    "piece": 0
+   }
+  ],
+  [
+   "Side panel, 4U piece 2",
+   2,
+   {
+    "part": "side-panel",
+    "piece": 1
+   }
+  ],
+  [
+   "Side panel, 4U piece 3",
+   2,
+   {
+    "part": "side-panel",
+    "piece": 2
+   }
+  ],
+  [
+   "Side panel, 4U piece 4",
+   2,
+   {
+    "part": "side-panel",
+    "piece": 3
+   }
+  ],
+  [
+   "Nut cassette 1, front (rack nuts, 5U)",
+   4,
+   {
+    "part": "cassette",
+    "piece": 0,
+    "back": false
+   }
+  ],
+  [
+   "Nut cassette 1, back (rail + side beam nuts)",
+   4,
+   {
+    "part": "cassette",
+    "piece": 0,
+    "back": true
+   }
+  ],
+  [
+   "Nut cassette 2, front (rack nuts, 4U)",
+   4,
+   {
+    "part": "cassette",
+    "piece": 1,
+    "back": false
+   }
+  ],
+  [
+   "Nut cassette 2, back (rail + side beam nuts)",
+   4,
+   {
+    "part": "cassette",
+    "piece": 1,
+    "back": true
+   }
+  ],
+  [
+   "Nut cassette 3, front (rack nuts, 4U)",
+   4,
+   {
+    "part": "cassette",
+    "piece": 2,
+    "back": false
+   }
+  ],
+  [
+   "Nut cassette 3, back (rail + side beam nuts)",
+   4,
+   {
+    "part": "cassette",
+    "piece": 2,
+    "back": true
+   }
+  ],
+  [
+   "Nut cassette 4, front (rack nuts, 3U)",
+   4,
+   {
+    "part": "cassette",
+    "piece": 3,
+    "back": false
+   }
+  ],
+  [
+   "Nut cassette 4, back (rail + side beam nuts)",
+   4,
+   {
+    "part": "cassette",
+    "piece": 3,
+    "back": true
+   }
+  ],
+  [
+   "Dell OptiPlex Micro: faceplate, U 1 of 2",
+   1,
+   {
+    "part": "device-front",
+    "device": "dell-micro",
+    "piece": 0
+   }
+  ],
+  [
+   "Dell OptiPlex Micro: faceplate, U 2 of 2",
+   1,
+   {
+    "part": "device-front",
+    "device": "dell-micro",
+    "piece": 1
+   }
+  ],
+  [
+   "Dell OptiPlex Micro: rail, left",
+   1,
+   {
+    "part": "rail",
+    "device": "dell-micro",
+    "right": false
+   }
+  ],
+  [
+   "Dell OptiPlex Micro: rail, right",
+   1,
+   {
+    "part": "rail",
+    "device": "dell-micro",
+    "right": true
+   }
+  ],
+  [
+   "Drawer, 2U (front and box, print front down)",
+   1,
+   {
+    "part": "drawer",
+    "units": 2
+   }
+  ],
+  [
+   "Fan panel, 92 mm: U 1 of 3",
+   1,
+   {
+    "part": "fan-panel",
+    "size": 92,
+    "piece": 0
+   }
+  ],
+  [
+   "Fan panel, 92 mm: U 2 of 3",
+   1,
+   {
+    "part": "fan-panel",
+    "size": 92,
+    "piece": 1
+   }
+  ],
+  [
+   "Fan panel, 92 mm: U 3 of 3",
+   1,
+   {
+    "part": "fan-panel",
+    "size": 92,
+    "piece": 2
+   }
+  ],
+  [
+   "Light bar",
+   12,
+   {
+    "part": "light-bar"
+   }
+  ],
+  [
+   "Brush panel (cable pass-through)",
+   1,
+   {
+    "part": "brush-panel"
+   }
+  ],
+  [
+   "Open shelf front, 1U",
+   1,
+   {
+    "part": "shelf-front",
+    "units": 1,
+    "piece": 0
+   }
+  ],
+  [
+   "Two Raspberry Pis (case): faceplate",
+   1,
+   {
+    "part": "device-front",
+    "device": "pi-x2",
+    "piece": 0
+   }
+  ],
+  [
+   "Two Raspberry Pis (case): shelf rail, left",
+   1,
+   {
+    "part": "rail",
+    "device": "pi-x2",
+    "right": false
+   }
+  ],
+  [
+   "Two Raspberry Pis (case): shelf rail, right",
+   1,
+   {
+    "part": "rail",
+    "device": "pi-x2",
+    "right": true
+   }
+  ],
+  [
+   "Two Raspberry Pis (case): shelf and controller cradle",
+   1,
+   {
+    "part": "device-shelf",
+    "device": "pi-x2",
+    "bay": false,
+    "cradle": true
+   }
+  ],
+  [
+   "UniFi Switch Lite 8 PoE: faceplate",
+   1,
+   {
+    "part": "device-front",
+    "device": "lite8-poe",
+    "piece": 0
+   }
+  ],
+  [
+   "UniFi Switch Lite 8 PoE: shelf rail, left",
+   1,
+   {
+    "part": "rail",
+    "device": "lite8-poe",
+    "right": false
+   }
+  ],
+  [
+   "UniFi Switch Lite 8 PoE: shelf rail, right",
+   1,
+   {
+    "part": "rail",
+    "device": "lite8-poe",
+    "right": true
+   }
+  ],
+  [
+   "UniFi Switch Lite 8 PoE: shelf with brick bay",
+   1,
+   {
+    "part": "device-shelf",
+    "device": "lite8-poe",
+    "bay": true,
+    "cradle": false
+   }
+  ],
+  [
+   "3.5\" drive: faceplate",
+   1,
+   {
+    "part": "device-front",
+    "device": "hdd-35",
+    "piece": 0
+   }
+  ],
+  [
+   "3.5\" drive: shelf rail, left",
+   1,
+   {
+    "part": "rail",
+    "device": "hdd-35",
+    "right": false
+   }
+  ],
+  [
+   "3.5\" drive: shelf rail, right",
+   1,
+   {
+    "part": "rail",
+    "device": "hdd-35",
+    "right": true
+   }
+  ],
+  [
+   "3.5\" drive: shelf",
+   1,
+   {
+    "part": "device-shelf",
+    "device": "hdd-35",
+    "bay": false,
+    "cradle": false
+   }
+  ],
+  [
+   "Two 2.5\" drives: faceplate",
+   1,
+   {
+    "part": "device-front",
+    "device": "ssd-25-x2",
+    "piece": 0
+   }
+  ],
+  [
+   "Two 2.5\" drives: shelf rail, left",
+   1,
+   {
+    "part": "rail",
+    "device": "ssd-25-x2",
+    "right": false
+   }
+  ],
+  [
+   "Two 2.5\" drives: shelf rail, right",
+   1,
+   {
+    "part": "rail",
+    "device": "ssd-25-x2",
+    "right": true
+   }
+  ],
+  [
+   "Two 2.5\" drives: shelf",
+   1,
+   {
+    "part": "device-shelf",
+    "device": "ssd-25-x2",
+    "bay": false,
+    "cradle": false
+   }
+  ],
+  [
+   "Keystone patch panel, 6 ports",
+   1,
+   {
+    "part": "keystone-panel",
+    "keystone_ports": 6
+   }
+  ],
+  [
+   "Tray rail, left",
+   2,
+   {
+    "part": "rail",
+    "device": "keystone",
+    "right": false
+   }
+  ],
+  [
+   "Tray rail, right",
+   2,
+   {
+    "part": "rail",
+    "device": "keystone",
+    "right": true
+   }
+  ],
+  [
+   "Cable tray",
+   2,
+   {
+    "part": "cable-tray",
+    "tray_lip": false
+   }
+  ],
+  [
+   "Blank, 1U",
+   1,
+   {
+    "part": "blank",
+    "logo": false
+   }
+  ],
+  [
+   "Drawer rail (plain), left",
+   1,
+   {
+    "part": "rail",
+    "device": "",
+    "right": false
+   }
+  ],
+  [
+   "Drawer rail (plain), right",
+   1,
+   {
+    "part": "rail",
+    "device": "",
+    "right": true
+   }
+  ],
+  [
+   "Fan panel, 80 mm: U 1 of 2",
+   1,
+   {
+    "part": "fan-panel",
+    "size": 80,
+    "piece": 0
+   }
+  ],
+  [
+   "Fan panel, 80 mm: U 2 of 2",
+   1,
+   {
+    "part": "fan-panel",
+    "size": 80,
+    "piece": 1
+   }
+  ],
+  [
+   "Frame rail (ties the post joint), left",
+   3,
+   {
+    "part": "rail",
+    "device": "",
+    "right": false
+   }
+  ],
+  [
+   "Frame rail (ties the post joint), right",
+   3,
+   {
+    "part": "rail",
+    "device": "",
+    "right": true
+   }
+  ],
+  [
+   "Frame rail tie (behind a taller device), left",
+   1,
+   {
+    "part": "rail",
+    "device": "",
+    "right": false,
+    "tie": true
+   }
+  ],
+  [
+   "Frame rail tie (behind a taller device), right",
+   1,
+   {
+    "part": "rail",
+    "device": "",
+    "right": true,
+    "tie": true
+   }
+  ],
+  [
+   "Rear cover, 1U, vented",
+   14,
+   {
+    "part": "rear-cover",
+    "slot": false
+   }
+  ],
+  [
+   "Rear cover, 1U, cable slots",
+   3,
+   {
+    "part": "rear-cover",
+    "slot": true
+   }
+  ],
+  [
+   "Corner screw cap (top frame)",
+   4,
+   {
+    "part": "cap"
+   }
+  ]
+ ]
+}
